@@ -33,8 +33,8 @@ FinancePackBench and FinancePackBench-G4 provide synthetic SLA / adversarial sui
 ## Install
 
 ```powershell
-git clone <this-repo>
-cd paramGate   # or your local checkout directory
+git clone https://github.com/insightitsGit/paramGate.git
+cd paramGate
 python -m pip install -e ".[dev]"
 python scripts/generate_protos.py
 python -m pytest -q
