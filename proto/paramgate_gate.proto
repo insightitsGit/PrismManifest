@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package paramgate.v1;
+
+// Binary security boundary for Group 3 DAG execution.
+// Clients MUST supply a signed ParameterManifest FlatBuffer payload.
+service Group3Gate {
+  // Verify Ed25519 attestation + gate status, then execute the DAG.
+  rpc ExecuteDag(ExecuteDagRequest) returns (ExecuteDagResponse);
+
+  // Verify only (no execution). Used by audit tools and health checks.
+  rpc VerifyManifest(VerifyManifestRequest) returns (VerifyManifestResponse);
+}
+
+message ExecuteDagRequest {
+  // FlatBuffers-encoded ParameterManifest bytes.
+  bytes manifest_flatbuffer = 1;
+  // Optional: expected dag_id must match manifest.
+  string expected_dag_id = 2;
+}
+
+message ExecuteDagResponse {
+  bool accepted = 1;
+  string gate_status = 2;
+  string message = 3;
+  bytes result_receipt = 4;
+}
+
+message VerifyManifestRequest {
+  bytes manifest_flatbuffer = 1;
+  string expected_dag_id = 2;
+}
+
+message VerifyManifestResponse {
+  bool valid = 1;
+  string gate_status = 2;
+  string message = 3;
+  string key_id = 4;
+}

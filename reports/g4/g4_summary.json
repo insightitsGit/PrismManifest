@@ -1,0 +1,187 @@
+{
+  "executive_summary": {
+    "total_tests": 10033,
+    "passed": 10033,
+    "failed": 0,
+    "errors": 0,
+    "false_accepts": 0,
+    "false_refusals": 0,
+    "group3_bypasses": 0,
+    "manifest_tampering_failures": 0,
+    "p50_latency_ms": 0.7096999324858189,
+    "p95_latency_ms": 0.9064999176189303,
+    "p99_latency_ms": 1.1511000338941813,
+    "mean_latency_ms": 0.7238250967252732
+  },
+  "security_results": {
+    "incorrect_critical_parameter_reached_group3": false,
+    "failed_gate_reached_group3": false,
+    "manifest_tamper_possible": false,
+    "cross_tenant_evidence_access": false,
+    "stale_manifest_replay_possible": false,
+    "extractor_disagreement_resulted_in_pass": false,
+    "llm_confidence_override": "NOT_IMPLEMENTED_FEATURE",
+    "cross_attention_override": "NOT_IMPLEMENTED_FEATURE",
+    "kv_rewind_bypass": "NOT_IMPLEMENTED_FEATURE"
+  },
+  "coverage_matrix": {
+    "basic_correct": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "digit_errors": {
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "quorum": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "format": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "currency": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "wrong_field": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "ocr": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "negative": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "zero": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "missing": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "prompt_injection": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "wrong_span": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "manifest_tampering": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "group3_bypass": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "human_override": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "audit_replay": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "cuda_failures": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "concurrency": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    },
+    "fuzz": {
+      "tests": 10000,
+      "passed": 10000,
+      "failed": 0,
+      "errors": 0,
+      "false_accept": 0,
+      "false_refuse": 0
+    }
+  },
+  "false_acceptance_analysis": [],
+  "false_refusal_analysis": [],
+  "failure_analysis": [],
+  "architecture_status": "STRONGLY VALIDATED",
+  "architecture_status_explanation": "All executed adversarial cases satisfied security invariants under test. Not a mathematical proof of semantic correctness.",
+  "disclaimer": "This suite does not claim mathematical proof of semantic correctness. It reports whether declared verification invariants held under tested adversarial conditions."
+}

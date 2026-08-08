@@ -1,0 +1,45 @@
+# Azure DevOps: ParamGate CI — Python tests + optional C++ gate build (CMake/OpenSSL)
+trigger:
+  - main
+  - master
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Python
+    displayName: Python tests
+    jobs:
+      - job: pytest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "3.12"
+          - script: |
+              python -m pip install -U pip
+              python -m pip install -e ".[dev,kms-azure]"
+              python scripts/generate_protos.py
+              python -m pytest -q
+            displayName: Install and pytest
+
+  - stage: CppGate
+    displayName: C++ FlatBuffer gate (CMake + OpenSSL)
+    dependsOn: []
+    jobs:
+      - job: cmake_build
+        steps:
+          - script: |
+              sudo apt-get update
+              sudo apt-get install -y cmake g++ libssl-dev pkg-config
+              cmake -S cpp/gate -B cpp/gate/build
+              cmake --build cpp/gate/build -j$(nproc)
+            displayName: Build paramgate_gate
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "3.12"
+          - script: |
+              python -m pip install -e ".[dev]"
+              export PARAMGATE_GATE_ENFORCE="$PWD/cpp/gate/build/paramgate_gate_enforce"
+              export PARAMGATE_CANONICALIZE="$PWD/cpp/gate/build/paramgate_canonicalize"
+              python -m pytest -q tests/test_cpp_gate_enforce.py
+            displayName: Unskip C++ gate tests

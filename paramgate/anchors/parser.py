@@ -1,0 +1,76 @@
+"""Map numeric spans to form anchors via labels, line numbers, and spatial neighbors."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from paramgate.anchors.ontology import AnchorCatalog, FormAnchor
+from paramgate.ingest.evidence import EvidenceIndex, EvidenceSpan
+
+
+@dataclass(slots=True)
+class AnchorMatch:
+    span: EvidenceSpan
+    anchor: FormAnchor
+    score: float
+    reasons: list[str]
+
+
+class FormLayoutAnchorParser:
+    def __init__(self, catalog: AnchorCatalog | None = None) -> None:
+        self.catalog = catalog or AnchorCatalog.irs_1040_default()
+
+    def assign_anchors(self, index: EvidenceIndex) -> list[AnchorMatch]:
+        matches: list[AnchorMatch] = []
+        for span in index.spans:
+            match = self.match_span(span)
+            if match is not None:
+                # Write back resolved ontology fields
+                span.form_type = match.anchor.form_type
+                span.tax_year = match.anchor.tax_year
+                span.line_item = match.anchor.line_item
+                matches.append(match)
+        return matches
+
+    def match_span(self, span: EvidenceSpan) -> AnchorMatch | None:
+        best: AnchorMatch | None = None
+        for anchor in self.catalog.anchors:
+            if span.tax_year and anchor.tax_year and span.tax_year != anchor.tax_year:
+                continue
+            score = 0.0
+            reasons: list[str] = []
+            if span.line_item and span.line_item == anchor.line_item:
+                score += 0.6
+                reasons.append("line_item_exact")
+            if span.line_number_prefix and span.line_number_prefix == anchor.line_number_prefix:
+                score += 0.25
+                reasons.append("line_number_prefix")
+            label = (span.label_left or "").lower()
+            for alias in anchor.label_aliases:
+                if alias.lower() in label or label in alias.lower():
+                    score += 0.3
+                    reasons.append(f"label:{alias}")
+                    break
+            if span.form_type and span.form_type == anchor.form_type:
+                score += 0.1
+                reasons.append("form_type")
+            if score <= 0:
+                continue
+            candidate = AnchorMatch(span=span, anchor=anchor, score=score, reasons=reasons)
+            if best is None or candidate.score > best.score:
+                best = candidate
+        return best if best and best.score >= 0.6 else None
+
+    def verify_expected(
+        self,
+        span: EvidenceSpan,
+        expected_form_type: str,
+        expected_tax_year: int,
+        expected_line_item: str,
+    ) -> bool:
+        """Strict schema requirement check (temporal + line-item + form)."""
+        return (
+            span.tax_year == expected_tax_year
+            and span.form_type == expected_form_type
+            and span.line_item == expected_line_item
+        )

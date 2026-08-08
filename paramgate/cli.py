@@ -1,0 +1,248 @@
+"""CLI: keys, sign/verify, bench, audit replay, escalation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from paramgate.attestation import KeyRing, sign_manifest, verify_manifest
+from paramgate.audit.escalation import EscalationQueue
+from paramgate.audit.replay import replay_receipt
+from paramgate.audit.store import AuditStore
+from paramgate.bench.runner import run_financepackbench
+from paramgate.binary_codec import decode_manifest, encode_manifest
+from paramgate.gate import GateDecision, enforce_group3_boundary
+from paramgate.schema import ParameterManifest
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="paramgate-gate", description="ParamGate tools")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    gen = sub.add_parser("gen-keys", help="Generate a local Ed25519 keyring")
+    gen.add_argument("--out", type=Path, required=True)
+    gen.add_argument("--key-id", default="local-dev-ed25519")
+
+    verify = sub.add_parser("verify", help="Verify a signed manifest JSON or FlatBuffer")
+    verify.add_argument("--keys", type=Path, required=True)
+    verify.add_argument("--manifest", type=Path, required=True)
+    verify.add_argument("--dag-id", default=None)
+
+    sign = sub.add_parser("sign", help="Sign a manifest JSON file")
+    sign.add_argument("--keys", type=Path, required=True)
+    sign.add_argument("--manifest", type=Path, required=True)
+    sign.add_argument("--out", type=Path, required=True)
+    sign.add_argument("--flatbuffer", action="store_true")
+
+    bench = sub.add_parser("bench", help="Run FinancePackBench SLA suite")
+    bench.add_argument("--packages", type=int, default=500)
+    bench.add_argument("--no-planted", action="store_true")
+    bench.add_argument("--json-out", type=Path, default=None)
+    bench.add_argument("--no-latency", action="store_true", help="Skip host gate p99 SLO measurement")
+    bench.add_argument("--latency-iters", type=int, default=200)
+
+    lat = sub.add_parser("latency", help="Measure host gate p99 latency (SLO ≤ 15 ms)")
+    lat.add_argument("--iterations", type=int, default=500)
+    lat.add_argument("--warmup", type=int, default=50)
+    lat.add_argument("--json-out", type=Path, default=None)
+
+    gen_hsm = sub.add_parser("gen-hsm-key", help="Generate software-HSM Ed25519 key (encrypted at rest)")
+    gen_hsm.add_argument("--out", type=Path, required=True)
+    gen_hsm.add_argument("--key-id", default="hsm-prod-ed25519")
+
+    gen_kms = sub.add_parser(
+        "gen-kms-key",
+        help="Generate KMS-envelope Ed25519 key (local / Azure Key Vault / AWS)",
+    )
+    gen_kms.add_argument("--out", type=Path, required=True)
+    gen_kms.add_argument("--key-id", default="kms-prod-ed25519")
+    gen_kms.add_argument(
+        "--mode",
+        choices=("local", "azure", "aws"),
+        default="local",
+        help="azure = Azure Key Vault wrap (recommended for this deployment)",
+    )
+    gen_kms.add_argument(
+        "--kms-key-id",
+        default=None,
+        help="Azure key ID URL or AWS CMK ARN/alias (or PARAMGATE_AZURE_KEY_ID)",
+    )
+
+    pdf_corp = sub.add_parser("materialize-pdf-corpus", help="Write synthetic PDF FinancePackBench corpus")
+    pdf_corp.add_argument("--out", type=Path, required=True)
+    pdf_corp.add_argument("--packages", type=int, default=500)
+
+    replay = sub.add_parser("audit-replay", help="Replay an audit receipt")
+    replay.add_argument("--store", type=Path, required=True)
+    replay.add_argument("--receipt", required=True)
+    replay.add_argument("--keys", type=Path, default=None)
+
+    esc = sub.add_parser("escalation-list", help="List pending human escalations")
+    esc.add_argument("--queue", type=Path, required=True)
+
+    g4 = sub.add_parser("g4-suite", help="Run FinancePackBench-G4 adversarial suite")
+    g4.add_argument("--out", type=Path, default=Path("reports/g4"))
+    g4.add_argument("--fuzz", type=int, default=200, help="Number of fuzz mutations")
+
+    args = parser.parse_args(argv)
+
+    if args.cmd == "gen-keys":
+        ring = KeyRing.generate(key_id=args.key_id)
+        ring.save(args.out)
+        print(f"wrote keyring key_id={ring.key_id} to {args.out}")
+        return 0
+
+    if args.cmd == "gen-hsm-key":
+        from paramgate.keys.software_hsm import SoftwareHsmBackend
+
+        backend = SoftwareHsmBackend.generate(args.out, args.key_id)
+        print(f"wrote software-HSM key_id={backend.key_id} backend={backend.backend_kind} to {args.out}")
+        return 0
+
+    if args.cmd == "gen-kms-key":
+        from paramgate.keys.kms_envelope import KmsEnvelopeBackend
+
+        backend = KmsEnvelopeBackend.generate(
+            args.out,
+            args.key_id,
+            kms_key_id=args.kms_key_id,
+            mode=args.mode,
+        )
+        print(f"wrote KMS-envelope key_id={backend.key_id} backend={backend.backend_kind} to {args.out}")
+        return 0
+
+    if args.cmd == "materialize-pdf-corpus":
+        from paramgate.bench.pdf_corpus import materialize_pdf_corpus
+
+        paths = materialize_pdf_corpus(args.out, n_packages=args.packages)
+        print(json.dumps({"packages": len(paths), "out": str(args.out)}, indent=2))
+        return 0
+
+    if args.cmd == "latency":
+        from paramgate.bench.latency import measure_host_gate_latency
+
+        report = measure_host_gate_latency(iterations=args.iterations, warmup=args.warmup)
+        text = json.dumps(report.to_dict(), indent=2)
+        print(text)
+        if args.json_out:
+            args.json_out.write_text(text + "\n", encoding="utf-8")
+        return 0 if report.slo_pass else 5
+
+    if args.cmd == "sign":
+        ring = KeyRing.load(args.keys)
+        data = json.loads(args.manifest.read_text(encoding="utf-8"))
+        manifest = ParameterManifest.from_dict(data)
+        sign_manifest(manifest, ring)
+        if args.flatbuffer:
+            args.out.write_bytes(encode_manifest(manifest))
+        else:
+            args.out.write_text(manifest.to_json() + "\n", encoding="utf-8")
+        print(f"signed manifest -> {args.out}")
+        return 0
+
+    if args.cmd == "verify":
+        ring = KeyRing.load(args.keys)
+        raw = args.manifest.read_bytes()
+        if raw[:1] == b"{":
+            manifest = ParameterManifest.from_dict(json.loads(raw.decode("utf-8")))
+        else:
+            manifest = decode_manifest(raw)
+        verify_manifest(manifest, ring)
+        result = enforce_group3_boundary(
+            manifest,
+            public_keys=ring,
+            expected_dag_id=args.dag_id,
+            allow_pass_with_human=False,
+        )
+        print(
+            json.dumps(
+                {
+                    "attestation": "ok",
+                    "gate_status": result.gate_status.value,
+                    "decision": result.decision.value,
+                    "message": result.message,
+                },
+                indent=2,
+            )
+        )
+        return 0 if result.decision is GateDecision.ACCEPT else 2
+
+    if args.cmd == "bench":
+        report = run_financepackbench(
+            n_packages=args.packages,
+            include_planted=not args.no_planted,
+            measure_latency=not args.no_latency,
+            latency_iterations=args.latency_iters,
+        )
+        payload = {
+            "total_packages": report.total_packages,
+            "critical_fields": report.critical_fields,
+            "false_accept_rate": report.false_accept_rate,
+            "escalation_rate": report.escalation_rate,
+            "cuda_parity_rate": report.cuda_parity_rate,
+            "planted_false_accepts": report.planted_false_accepts,
+            "planted_total": report.planted_total,
+            "passes": report.passes,
+            "escalations": report.escalations,
+            "refuses": report.refuses,
+            "kind_counts": report.kind_counts,
+            "latency": report.latency.to_dict() if report.latency else None,
+            "sla_pass": report.sla_pass(),
+            "planted_details": report.details,
+        }
+        text = json.dumps(payload, indent=2)
+        print(text)
+        if args.json_out:
+            args.json_out.write_text(text + "\n", encoding="utf-8")
+        return 0 if report.sla_pass() else 3
+
+    if args.cmd == "audit-replay":
+        ring = KeyRing.load(args.keys) if args.keys else None
+        report = replay_receipt(args.store, args.receipt, keyring=ring)
+        print(
+            json.dumps(
+                {
+                    "receipt_id": report.receipt_id,
+                    "attestation_ok": report.attestation_ok,
+                    "highlights": [h.__dict__ for h in report.highlights],
+                },
+                indent=2,
+            )
+        )
+        return 0 if all(h.bit_identical for h in report.highlights) else 4
+
+    if args.cmd == "escalation-list":
+        q = EscalationQueue(args.queue)
+        pending = q.list_pending()
+        print(json.dumps([p.__dict__ for p in pending], indent=2))
+        return 0
+
+    if args.cmd == "g4-suite":
+        from paramgate.bench.g4_suite.cases import build_g4_cases, _fuzz_cases
+        from paramgate.bench.g4_suite.harness import run_g4_suite
+        from paramgate.bench.g4_suite.report import summarize, write_g4_report
+
+        cases = [c for c in build_g4_cases() if not c.test_id.startswith("G4-044-fuzz-")]
+        cases.extend(_fuzz_cases(n=args.fuzz))
+        results = run_g4_suite(cases)
+        path = write_g4_report(results, args.out)
+        summary = summarize(results)
+        print(json.dumps(summary["executive_summary"], indent=2))
+        print(f"architecture_status={summary['architecture_status']}")
+        print(f"report={path}")
+        # Exit non-zero on any false accept or critical fail — do not hide failures
+        if summary["executive_summary"]["false_accepts"] > 0:
+            return 10
+        if summary["architecture_status"] in ("FAILED",):
+            return 11
+        if summary["executive_summary"]["failed"] or summary["executive_summary"]["errors"]:
+            return 12
+        return 0
+
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
