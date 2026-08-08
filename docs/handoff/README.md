@@ -5,6 +5,7 @@ Markdown handoffs for the next agent or engineer.
 | Document | Purpose |
 |----------|---------|
 | [QA_BUGS_AND_MISSING_FEATURES.md](./QA_BUGS_AND_MISSING_FEATURES.md) | Open bugs, missing features, closed items, verify commands, suggested work order |
+| [AZURE_OPS.md](./AZURE_OPS.md) | Azure Key Vault keys + CMake/OpenSSL on Azure VM/DevOps |
 
 **Spec authority (do not treat handoff as superseding):**
 

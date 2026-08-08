@@ -66,8 +66,6 @@ def test_kms_envelope_local_roundtrip(tmp_path):
     backend = KmsEnvelopeBackend.generate(tmp_path / "kms", "env-key-1", mode="local")
     loaded = resolve_signing_backend(f"kms://{tmp_path / 'kms'}", key_id="env-key-1")
     assert loaded.key_id == backend.key_id
-    ring_compat = LocalPemBackend.generate("x")
-    # sign with kms backend
     from paramgate.schema import ParameterManifest, QuorumProof
 
     m = ParameterManifest(
@@ -79,6 +77,18 @@ def test_kms_envelope_local_roundtrip(tmp_path):
     )
     sign_manifest(m, loaded)
     assert verify_manifest(m, loaded)
+
+
+def test_azure_mode_requires_sdk_or_key(tmp_path):
+    from paramgate.attestation import AttestationError
+
+    with pytest.raises(AttestationError, match="kms_key_id required|Azure SDK"):
+        KmsEnvelopeBackend.generate(
+            tmp_path / "az",
+            "az-key",
+            mode="azure",
+            kms_key_id=None,
+        )
 
 
 def test_kind_schemas_bind_brokerage_and_underwriting():

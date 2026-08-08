@@ -25,9 +25,10 @@
 These need **your machine / cloud**, not more Python stubs:
 
 1. **Build C++ gate** — CMake not on PATH in last QA env. Run `scripts/build_cpp_gate.ps1` after installing CMake + OpenSSL, then `pytest tests/test_cpp_gate_enforce.py` (unskips 8 tests).
-2. **AWS KMS** — Set `PARAMGATE_KMS_MODE=aws`, `PARAMGATE_KMS_KEY_ID=<cmk>`, install `[kms]`, use `gen-kms-key --mode aws`.
-3. **Real customer PDFs / scans** — Synthetic PDF corpus exercises `ingest_pdf`; production still needs your document store + red-team on live packs.
-4. **Human review product UI** — Escalation queue + approval tokens exist; wire to your ops UI / ticketing.
+2. **Azure Key Vault** (preferred) — See [AZURE_OPS.md](./AZURE_OPS.md). `pip install -e ".[kms-azure]"`, set `PARAMGATE_AZURE_KEY_ID`, `gen-kms-key --mode azure`. AWS remains optional via `[kms-aws]`.
+3. **CMake + OpenSSL on Azure** — Install on the build VM/agent (not in Key Vault). Use `azure-pipelines.yml` or `scripts/build_cpp_gate.ps1`.
+4. **Real customer PDFs / scans** — Synthetic PDF corpus exercises `ingest_pdf`; production still needs your document store + red-team on live packs.
+5. **Human review product UI** — Escalation queue + approval tokens exist; wire to your ops UI / ticketing.
 
 ---
 
