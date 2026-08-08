@@ -43,14 +43,18 @@ python -m pytest -q
 Optional extras:
 
 ```powershell
-python -m pip install -e ".[dev,cuda,kms]"
+python -m pip install -e ".[dev,cuda,kms-azure]"
 ```
 
 | Extra | Purpose |
 |-------|---------|
 | `dev` | pytest, coverage, grpcio-tools |
 | `cuda` | Numba CUDA device path (requires GPU) |
-| `kms` | boto3 for AWS KMS-envelope keys |
+| `kms-azure` | Azure Key Vault wrap for Ed25519 envelope keys (**preferred**) |
+| `kms-aws` | boto3 for AWS KMS-envelope keys (optional) |
+| `kms` | alias of `kms-azure` |
+
+Azure Key Vault + CMake/OpenSSL on Azure DevOps: [`docs/handoff/AZURE_OPS.md`](docs/handoff/AZURE_OPS.md).
 
 CLI entrypoint after install: `paramgate-gate`.
 
@@ -171,7 +175,9 @@ Attestation, freshness (`signed_at_unix` skew, default 300s), and replay
 # Keys
 paramgate-gate gen-keys --out .keys --key-id local-dev-ed25519
 paramgate-gate gen-hsm-key --out .hsm --key-id prod-ed25519          # software-HSM (encrypted at rest)
-paramgate-gate gen-kms-key --out .kms --mode local --key-id kms-dev  # or --mode aws (needs [kms])
+paramgate-gate gen-kms-key --out .kms --mode local --key-id kms-dev
+# Azure (needs [kms-azure] + az login / Managed Identity):
+# paramgate-gate gen-kms-key --out .kms --mode azure --kms-key-id https://<vault>.vault.azure.net/keys/<name>/<ver>
 
 # Sign / verify manifests
 paramgate-gate sign --keys .keys --manifest manifest.json --out signed.json
@@ -252,6 +258,7 @@ scripts/             proto codegen, C++ build helpers
 | [docs/FINANCEPACKBENCH_G4_ADVERSARIAL_SUITE.md](docs/FINANCEPACKBENCH_G4_ADVERSARIAL_SUITE.md) | Adversarial suite |
 | [docs/FINANCEPACKBENCH_PROMPT_INJECTION_SEMANTICS.md](docs/FINANCEPACKBENCH_PROMPT_INJECTION_SEMANTICS.md) | Why inert injection can still `PASS` |
 | [docs/handoff/](docs/handoff/README.md) | Agent handoffs |
+| [docs/handoff/AZURE_OPS.md](docs/handoff/AZURE_OPS.md) | Azure Key Vault + CMake/OpenSSL on Azure |
 
 ---
 

@@ -29,6 +29,7 @@ dev = [
 cuda = [
   "numba>=0.59.0",
 ]
+# Default kms extra = Azure (this deployment)
 kms = [
   "azure-identity>=1.15.0",
   "azure-keyvault-keys>=4.8.0",

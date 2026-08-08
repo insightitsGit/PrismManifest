@@ -13,7 +13,7 @@
 
 | ID | Issue | Status |
 |----|--------|--------|
-| ~~FEAT-5~~ | Production HSM/KMS keyring | **Done** — `paramgate/keys/` (`LocalPemBackend`, `SoftwareHsmBackend`, `KmsEnvelopeBackend` + `KeyRegistry`). CLI: `gen-hsm-key`, `gen-kms-key`. AWS mode needs `pip install -e ".[kms]"` + credentials. |
+| ~~FEAT-5~~ | Production HSM/KMS keyring | **Done** — `paramgate/keys/` (`LocalPemBackend`, `SoftwareHsmBackend`, `KmsEnvelopeBackend` + `KeyRegistry`). Modes: `local` / **`azure` (Key Vault)** / `aws`. Prefer `[kms-azure]`. |
 | ~~FEAT-6~~ | Kind-specific corpus fidelity | **Done** — `paramgate/bench/field_schemas.py` (tax / brokerage / underwriting critical fields); PDF materializer `bench/pdf_corpus.py` + CLI `materialize-pdf-corpus`. |
 | ~~FEAT-7~~ | Host gate latency SLO | **Done** — `paramgate/bench/latency.py` (p50/p99, SLO ≤ 15 ms); wired into `run_financepackbench` + CLI `latency` / `bench`. |
 | ~~BUG-1…5 / FEAT-1…4~~ | Prior QA items | Still closed (see history below) |
