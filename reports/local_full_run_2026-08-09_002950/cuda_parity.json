@@ -1,0 +1,28 @@
+{
+  "cuda_available": true,
+  "backend": "cuda",
+  "checked": 3,
+  "mismatches": 0,
+  "status": "PASS",
+  "cases": [
+    {
+      "case": "pass",
+      "host_gate": 2,
+      "device_gate": 2,
+      "parity_ok": true
+    },
+    {
+      "case": "pwh",
+      "host_gate": 1,
+      "device_gate": 1,
+      "parity_ok": true
+    },
+    {
+      "case": "refuse",
+      "host_gate": 0,
+      "device_gate": 0,
+      "parity_ok": true
+    }
+  ],
+  "message": "PASS: host\u2194cuda parity on 3 cases"
+}

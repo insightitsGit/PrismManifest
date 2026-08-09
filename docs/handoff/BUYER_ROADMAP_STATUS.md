@@ -2,36 +2,31 @@
 
 | Field | Value |
 |-------|-------|
-| **Updated** | 2026-08-09 (CUDA real PASS + cost shutdown) |
-| **Pytest** | **90 passed, 0 skipped** |
+| **Updated** | 2026-08-09 |
+| **Pytest** | **93 passed, 0 skipped** (post-improvement refresh) |
+| **Pilot** | `reports/pilot_pack/PILOT_PACK.md` |
 
 ## Pillars
 
 | # | Pillar | Status |
 |---|--------|--------|
-| 1 | C++ gate | **DONE** |
-| 2 | Real GPU CUDA parity + latency table | **DONE** — host↔cuda PASS (3/3); `reports/backend_latency/` includes CUDA column |
-| 3 | Ugly customer PDFs | **PARTIAL** — synthetic only |
-| 4 | Real LLM E2E | **DONE (minimal)** — Gemini Flash-Lite; key deleted |
-| 5 | Pilot ops | **PARTIAL** — RBAC/timeouts/idempotency/metrics |
+| 1 | C++ + Python parity | **DONE** |
+| 2 | Real GPU CUDA + latency science | **DONE** (warm/batch; spawn-aware C++) |
+| 3 | Ugly documents | **PARTIAL** — synthetic ugly OK; live customer fax open |
+| 4 | Real LLM E2E | **DONE (minimal)** — FA=0 on 8 ugly packs |
+| 5 | Pilot ops / packaging | **DONE** — `pilot-pack` |
 
-## CUDA how-to
+## Six benchmark families
 
-```powershell
-python -m pip install -e ".[cuda]"
-. .\scripts\setup_cuda_env.ps1   # optional; paramgate.cuda auto-shims
-paramgate-gate bench --packages 40 --require-cuda
-```
+| Bench | Status |
+|-------|--------|
+| B1 Correctness | PARTIAL (SLA harness) |
+| B2 Extraction corruption | DONE synthetic |
+| B3 Semantic binding | DONE |
+| B4 G4 adversarial | DONE frozen |
+| B5 E2E LLM | DONE minimal + ugly |
+| B6 Performance | DONE (stages, warm, batch, concurrency) |
 
-Shim lives in `.cuda_home_shim/` (gitignored). Uses pip CUDA 12 NVVM+cudart (CUDA 13 toolkit NVVM emits PTX too new for this driver).
+## Design docs
 
-## Cost shutdown (this session)
-
-| Resource | State |
-|----------|-------|
-| ParamGate Gemini ephemeral key | **Deleted** |
-| Azure `paramgate-ephemeral-*` RGs | **None** |
-| Gemini env vars | Cleared |
-| User's unrelated GCP key (`InsightITS-Website-Chat-v2`) | **Left alone** (not ours) |
-
-Ongoing ParamGate cloud burn: **~$0**.
+Normative v2.2.0 specs updated with **Implementation Status 2026-08-09** addenda — see `docs/README.md`.

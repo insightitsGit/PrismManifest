@@ -1,0 +1,205 @@
+{
+  "summary": {
+    "used_gemini": false,
+    "paths": {
+      "shared_extract\u2192CPU_pipeline\u2192Group3": {
+        "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+        "n": 8,
+        "total_p50_ms": 0.9655499598011374,
+        "total_p99_ms": 1.4280329959001392,
+        "gate_p50_ms": 0.10580004891380668,
+        "mean_total_ms": 1.0259749687975273
+      },
+      "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3": {
+        "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+        "n": 8,
+        "total_p50_ms": 26.733300066553056,
+        "total_p99_ms": 28.617274975404143,
+        "gate_p50_ms": 1.7950499895960093,
+        "mean_total_ms": 26.88960000523366
+      }
+    },
+    "notes": [
+      "GPU candidate stub + honest CPU extractor (no Gemini key)",
+      "CUDA resident verifier enabled"
+    ]
+  },
+  "rows": [
+    {
+      "case_id": "B3-clean-2026-agi",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 1.0845999931916595,
+      "gate_ms": 0.1444000517949462,
+      "group3_ms": 0.0798999099060893,
+      "total_ms": 1.308899954892695,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B3-clean-2026-agi",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 24.263100000098348,
+      "gate_ms": 1.94540002848953,
+      "group3_ms": 0.13649999164044857,
+      "total_ms": 26.345000020228326,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    },
+    {
+      "case_id": "B3-wrong-year-2025-agi",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 0.7718999404460192,
+      "gate_ms": 0.10149995796382427,
+      "group3_ms": 0.0754999928176403,
+      "total_ms": 0.9488998912274837,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B3-wrong-year-2025-agi",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 26.09119995031506,
+      "gate_ms": 2.4488000199198723,
+      "group3_ms": 0.1365999924018979,
+      "total_ms": 28.67659996263683,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    },
+    {
+      "case_id": "B3-gross-not-agi",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 0.753199914470315,
+      "gate_ms": 0.09660003706812859,
+      "group3_ms": 0.07259997073560953,
+      "total_ms": 0.9223999222740531,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B3-gross-not-agi",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 25.179299991577864,
+      "gate_ms": 1.6135000623762608,
+      "group3_ms": 0.1550000160932541,
+      "total_ms": 26.94780007004738,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    },
+    {
+      "case_id": "B3-taxable-not-agi",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 1.1889999732375145,
+      "gate_ms": 0.15109998639672995,
+      "group3_ms": 0.0969000393524766,
+      "total_ms": 1.436999998986721,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B3-taxable-not-agi",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 25.915100006386638,
+      "gate_ms": 1.304200035519898,
+      "group3_ms": 0.13749999925494194,
+      "total_ms": 27.356800041161478,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    },
+    {
+      "case_id": "B3-net-not-agi",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 0.7530999137088656,
+      "gate_ms": 0.10170007590204477,
+      "group3_ms": 0.07289997301995754,
+      "total_ms": 0.927699962630868,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B3-net-not-agi",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 23.820499889552593,
+      "gate_ms": 1.302999909967184,
+      "group3_ms": 0.13830000534653664,
+      "total_ms": 25.261799804866314,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    },
+    {
+      "case_id": "B3-clean-2026-gross",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 0.7906999671831727,
+      "gate_ms": 0.11769996490329504,
+      "group3_ms": 0.0738000962883234,
+      "total_ms": 0.9822000283747911,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B3-clean-2026-gross",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 23.757099988870323,
+      "gate_ms": 2.612299984320998,
+      "group3_ms": 0.14940008986741304,
+      "total_ms": 26.518800063058734,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    },
+    {
+      "case_id": "B5-clean-agi",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 0.4915000172331929,
+      "gate_ms": 0.10659999679774046,
+      "group3_ms": 0.07309997454285622,
+      "total_ms": 0.6711999885737896,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B5-clean-agi",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 25.517400004900992,
+      "gate_ms": 2.155400114133954,
+      "group3_ms": 0.15630002599209547,
+      "total_ms": 27.82910014502704,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    },
+    {
+      "case_id": "B5-semantic-trap",
+      "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+      "llm_or_candidate_ms": 0.8308999240398407,
+      "gate_ms": 0.1050001010298729,
+      "group3_ms": 0.0735999783501029,
+      "total_ms": 1.0095000034198165,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": null
+    },
+    {
+      "case_id": "B5-semantic-trap",
+      "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+      "llm_or_candidate_ms": 24.36329994816333,
+      "gate_ms": 1.6446999507024884,
+      "group3_ms": 0.1729000359773636,
+      "total_ms": 26.180899934843183,
+      "gate_status": "PASS",
+      "group3": "ACCEPT",
+      "cuda_parity_ok": true
+    }
+  ]
+}

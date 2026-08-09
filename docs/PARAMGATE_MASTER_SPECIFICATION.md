@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | **Project** | ParamGate / FinancePackBench |
-| **Status** | Approved Master Executive Specification (v2.2.0) |
+| **Status** | Approved Master Executive Specification (v2.2.0) + Implementation Status 2026-08-09 |
 | **Version** | 2.2.0 |
-| **Date** | 2026-08-08 |
+| **Date** | 2026-08-08 (addendum 2026-08-09) |
 | **Author** | Senior QA / Architect & System Design Authority |
 
 ---
@@ -71,6 +71,24 @@ Probabilistic Extraction ──> Evidence Binding ──> Independent Verificati
 
 - [ParamGate System Design Specification v2.2.0](./PARAMGATE_SYSTEM_DESIGN.md)
 - [ParamGate Implementation Plan v2.2.0](./PARAMGATE_IMPLEMENTATION_PLAN.md)
+- [Handoff / pilot evidence](./handoff/README.md) (living; does not supersede Design/Plan)
+- [Pilot pack report](../reports/pilot_pack/PILOT_PACK.md) (generated evidence)
+
+---
+
+## 6. Implementation Status (2026-08-09) — Executive
+
+Normative SLAs in §4 are unchanged. Engineering proof to date:
+
+| Claim | Evidence |
+|-------|----------|
+| Python / C++ / CUDA agree on gate decisions under test | Pytest + CUDA parity **PASS**; C++ binaries green (0 skips) |
+| Host gate latency ≪ LLM time | Python in-process ~0.08 ms p50; C++ CLI ~12 ms includes process spawn |
+| CUDA useful when batched / resident | Warm ~1.2 ms; ~718k fields/s @ batch 1024 |
+| Synthetic critical FA | FinancePackBench / G4 / ugly+LLM pilot → **FA=0** |
+| Pilot packaging | `paramgate-gate pilot-pack` |
+
+**Not yet claimed:** live customer fax corpus SLA; multi-model 1000-doc LLM critical-FA paper.
 
 ---
 

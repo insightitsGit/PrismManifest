@@ -4,7 +4,7 @@
 |-------|-------|
 | **Audience** | Release / compliance / next agent |
 | **Policy** | SKIP ≠ PASS. Never treat `cuda_sim` or missing env as parity/security success. |
-| **Updated** | 2026-08-08 |
+| **Updated** | 2026-08-09 |
 
 ---
 
@@ -26,6 +26,8 @@
 | **Material quorum disagree** | Material disagreement → REFUSE | same | **PASS** |
 | **C++ FlatBuffer gate** | Binary enforce path present | `powershell -File scripts/build_cpp_gate.ps1` then `pytest tests/test_cpp_gate_enforce.py` | Binary exists; tests unskip |
 | **Azure Key Vault** | Prod key wrap configured | See [AZURE_OPS.md](./AZURE_OPS.md) | `PARAMGATE_AZURE_KEY_ID` set; signoff may **SKIP** until configured |
+| **Pilot pack** | Pytest + CUDA + perf (+ optional LLM) | `paramgate-gate pilot-pack --out reports/pilot_pack` | `PILOT_PACK.md` green; LLM optional via `--skip-llm` |
+| **Warm CUDA / batch** | Resident path not cold-JIT | `paramgate-gate bench-perf --out reports/perf` | `cuda_status` / `batch_status` PASS |
 
 ---
 

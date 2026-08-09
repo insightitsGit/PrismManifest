@@ -3,9 +3,11 @@
 | Field | Value |
 |-------|-------|
 | **Audience** | Next agent / release owner |
-| **Pytest** | **84 passed, 1 skipped** (CUDA real GPU — none on this host) |
-| **C++ gate** | **9/9 passed** (OpenSSL Ed25519 FlatBuffer enforce built) |
-| **Azure KV** | **Live ephemeral proof OK** then RG deleted (no ongoing vault cost) |
+| **Pytest (superseded)** | See [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md) and `reports/pilot_pack/` — **93+ passed, 0 skipped** with CUDA |
+| **C++ gate** | Built; tests unskipped |
+| **Azure KV** | Live ephemeral proof OK then RG deleted (no ongoing vault cost) |
+| **CUDA** | Real GPU parity **PASS**; warm/batch via `ResidentCudaVerifier` |
+| **Pilot pack** | `paramgate-gate pilot-pack` |
 
 ---
 

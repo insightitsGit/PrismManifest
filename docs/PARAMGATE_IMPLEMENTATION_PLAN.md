@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | **Project** | ParamGate / FinancePackBench |
-| **Status** | Approved Engineering Implementation Plan (v2.2.0 - Final Specification) |
+| **Status** | Approved Engineering Implementation Plan (v2.2.0) + Implementation Status 2026-08-09 |
 | **Version** | 2.2.0 |
-| **Date** | 2026-08-08 |
+| **Date** | 2026-08-08 (addendum 2026-08-09) |
 | **Author** | Senior QA / Architect & System Design Authority |
 
 ---
@@ -103,10 +103,47 @@ Sub-layer 4c implements aligned status gate mappings across all verification pat
 - **Parity Test Suite:** Run the entire FinancePackBench 500-package corpus through both the host-side C++ gate and the experimental CUDA GPU gate.
 - **Acceptance Criteria:** CUDA path must produce **100% identical** `PASS`, `PASS_WITH_HUMAN`, and `REFUSE` gate decisions as the host C++ path (and bit-identical Parameter Manifests per System Design CUDA Parity Invariant).
 
+#### Phase 3 — realized in-tree (2026-08-09)
+
+| Item | Result |
+|------|--------|
+| Numba CUDA SoA gate kernel | Module-level (`paramgate/cuda/kernels_numba.py`) |
+| Host↔CUDA decision parity | **PASS** (`run_parity_proof`; pytest) |
+| Resident GPU verifier | `ResidentCudaVerifier` — warm p50 ~1.2 ms |
+| Stage profile | H→D / kernel / D→H in `paramgate-gate bench-perf` |
+| Batch throughput | 1…1024 fields; CUDA wins at large batch (~718k fields/s @ 1024) |
+| Anti-pattern fixed | Per-request `@cuda.jit` redefine → ~115 ms cold (baseline); removed |
+| Still open vs plan | Full 500-pack CUDA×C++ manifest bit-identity; CUDA Graphs/TMA |
+
 ### Phase 4: Compliance Packaging & FinancePackBench Replay (Weeks 11–12)
 
 - **Audit Replay CLI:** Tool allowing regulators to replay calculation receipts and highlight exact PDF source bytes bit-identically.
 - **Red-Teaming & SLA Sign-Off:** Validate all 500 FinancePackBench packages against production SLAs, including CUDA Parity Rate when the experimental path is enabled.
+
+#### Phase 4 — realized in-tree (2026-08-09)
+
+| Item | Result |
+|------|--------|
+| Audit replay / escalation | Implemented |
+| Compliance red-team + sign-off | `paramgate-gate compliance` |
+| Human review UI | `paramgate-gate review-ui` |
+| Pilot pack | `paramgate-gate pilot-pack` → `reports/pilot_pack/` |
+| Ugly-doc + LLM FA | `bench-customer-llm` (synthetic ugly PDFs; FA=0 on pilot run) |
+| Arch E2E | `bench-arch` (shared extract → CPU vs CUDA gate → Group 3) |
+
+---
+
+## Implementation Status Snapshot (2026-08-09)
+
+| Phase | Plan intent | Engineering status |
+|-------|-------------|-------------------|
+| 0 | Manifest + Ed25519 + canonicalize | **Done** (Python + C++) |
+| 1 | Dual-OCR, anchors, quorum | **Done** (+ tax-year-at-span binding) |
+| 2 | Span pointers / resolver | **Done** |
+| 3 | CUDA + parity | **Decision parity done**; Graphs/TMA / full 500-pack C++×CUDA manifests open |
+| 4 | Compliance + bench | **Pilot packaging done**; scale customer PDFs / 1000-doc LLM open |
+
+Reproduce: `python -m pytest -q` · `paramgate-gate bench-perf` · `paramgate-gate pilot-pack`.
 
 ---
 

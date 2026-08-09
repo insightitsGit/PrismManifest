@@ -20,9 +20,11 @@ try:
 
     _CUDA_AVAILABLE = bool(numba_cuda.is_available())
     if _CUDA_AVAILABLE:
-        # Compile probe: CC/PTX mismatches (e.g. sm_120 + new NVVM) → treat as unavailable.
+        # Compile probe + import module-level kernel once.
         try:
             import numpy as _np
+
+            from paramgate.cuda.kernels_numba import launch_gate_kernel  # noqa: F401
 
             @numba_cuda.jit
             def _probe(a):
@@ -73,16 +75,12 @@ def resolve_device_backend(*, prefer_cuda: bool = True) -> str:
 
 
 def _verify_numba_cuda(inp: GateVerifyInput) -> GateVerifyOutput:
-    """Numba CUDA path: fingerprint match + per-field gate in parallel."""
+    """Numba CUDA path using module-level kernel (no per-call @cuda.jit)."""
     from numba import cuda  # type: ignore
     import numpy as np
 
-    from paramgate.cuda.verify_core import (
-        GateCode,
-        IMMATERIAL_MICRO,
-        OCR_FLOOR,
-        GateVerifyOutput,
-    )
+    from paramgate.cuda.kernels_numba import launch_gate_kernel
+    from paramgate.cuda.verify_core import GateCode, GateVerifyOutput
 
     f = inp.disagreement_micro.shape[0]
     e = inp.evidence_micro.shape[0]
@@ -98,33 +96,7 @@ def _verify_numba_cuda(inp: GateVerifyInput) -> GateVerifyOutput:
     d_hits = cuda.device_array(f, dtype=np.int32)
     d_fgates = cuda.device_array(f, dtype=np.int8)
 
-    @cuda.jit
-    def kernel(dis, ocr, span, anc, plaus, emicro, efp, qmicro, qfp, hits, fgates, n_e):
-        i = cuda.grid(1)
-        if i >= dis.shape[0]:
-            return
-        hit = 0
-        digit_ok = 0
-        for j in range(n_e):
-            if efp[j] == qfp[i]:
-                hit += 1
-                if emicro[j] == qmicro[i]:
-                    digit_ok = 1
-        hits[i] = hit
-        if span[i] == 0 or plaus[i] == 0 or digit_ok == 0:
-            fgates[i] = 0  # REFUSE
-            return
-        if dis[i] > IMMATERIAL_MICRO:
-            fgates[i] = 0
-            return
-        if dis[i] > 0 or ocr[i] < OCR_FLOOR or anc[i] == 0:
-            fgates[i] = 1  # PASS_WITH_HUMAN
-            return
-        fgates[i] = 2  # PASS
-
-    threads = 32
-    blocks = (f + threads - 1) // threads
-    kernel[blocks, threads](
+    launch_gate_kernel(
         d_dis,
         d_ocr,
         d_span,

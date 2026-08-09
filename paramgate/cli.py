@@ -163,6 +163,39 @@ def main(argv: list[str] | None = None) -> int:
     blat.add_argument("--out", type=Path, default=Path("reports/backend_latency"))
     blat.add_argument("--iterations", type=int, default=100)
 
+    perf = sub.add_parser(
+        "bench-perf",
+        help="CUDA stage profile + C++ spawn breakdown + warm/batch throughput",
+    )
+    perf.add_argument("--out", type=Path, default=Path("reports/perf"))
+    perf.add_argument("--iterations", type=int, default=40)
+
+    arch = sub.add_parser(
+        "bench-arch",
+        help="Step 5: GPU-resident candidate→CUDA gate→Group3 vs CPU pipeline",
+    )
+    arch.add_argument("--out", type=Path, default=Path("reports/arch_e2e"))
+    arch.add_argument(
+        "--gemini",
+        action="store_true",
+        help="Use Gemini for CPU-path extraction when API key is set",
+    )
+
+    cust = sub.add_parser(
+        "bench-customer-llm",
+        help="Step 6: ugly PDF corpus + Gemini critical-FA (needs API key)",
+    )
+    cust.add_argument("--out", type=Path, default=Path("reports/customer_llm"))
+    cust.add_argument("--text-only", action="store_true", help="Skip PDF ingest path")
+
+    pilot = sub.add_parser(
+        "pilot-pack",
+        help="Step 7: write full pilot evidence pack (pytest/compliance/perf/arch/llm)",
+    )
+    pilot.add_argument("--out", type=Path, default=Path("reports/pilot_pack"))
+    pilot.add_argument("--skip-llm", action="store_true")
+    pilot.add_argument("--skip-pytest", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "gen-keys":
@@ -446,6 +479,76 @@ def main(argv: list[str] | None = None) -> int:
         payload = run_backend_latency(iterations=args.iterations, out_dir=args.out)
         print(json.dumps(payload, indent=2))
         print(f"wrote {args.out / 'BACKEND_LATENCY.md'}")
+        return 0
+
+    if args.cmd == "bench-perf":
+        from paramgate.bench.perf_campaign import run_perf_campaign
+
+        payload = run_perf_campaign(out_dir=args.out, iterations=args.iterations)
+        # Compact stdout summary
+        c = payload.get("cuda_stages") or {}
+        warm = (c.get("warm_resident_total") or {}).get("p50_ms")
+        cold = (c.get("cold_verify_gate_device") or {}).get("p50_ms")
+        print(
+            json.dumps(
+                {
+                    "out": str(args.out),
+                    "cuda_status": c.get("status"),
+                    "cold_p50_ms": cold,
+                    "warm_p50_ms": warm,
+                    "cpp_status": (payload.get("cpp_breakdown") or {}).get("status"),
+                    "batch_status": (payload.get("batch") or {}).get("status"),
+                },
+                indent=2,
+            )
+        )
+        print(f"wrote {args.out / 'PERF_CAMPAIGN.md'}")
+        return 0 if c.get("status") in ("PASS", "SKIP") else 23
+
+    if args.cmd == "bench-arch":
+        from paramgate.bench.arch_e2e import run_arch_e2e
+
+        report = run_arch_e2e(out_dir=args.out, use_gemini=True if args.gemini else None)
+        print(json.dumps(report.summary(), indent=2))
+        print(f"wrote {args.out / 'ARCH_E2E.md'}")
+        return 0
+
+    if args.cmd == "bench-customer-llm":
+        from paramgate.bench.customer_llm_bench import run_customer_llm_bench
+
+        payload = run_customer_llm_bench(out_dir=args.out, use_pdf=not args.text_only)
+        print(json.dumps(payload.get("summary"), indent=2))
+        print(f"wrote {args.out / 'CUSTOMER_LLM_REPORT.md'}")
+        if payload.get("summary", {}).get("aborted_budget"):
+            return 20
+        if (payload.get("summary") or {}).get("False PASS", 0) > 0:
+            return 21
+        return 0
+
+    if args.cmd == "pilot-pack":
+        from paramgate.bench.pilot_pack import write_pilot_pack
+
+        sections = write_pilot_pack(
+            args.out,
+            run_customer_llm=not args.skip_llm,
+            run_pytest_summary=not args.skip_pytest,
+        )
+        print(
+            json.dumps(
+                {
+                    "out": str(args.out),
+                    "pilot_id": sections.get("pilot_id"),
+                    "pytest": sections.get("pytest"),
+                    "cuda_parity": (sections.get("cuda_parity") or {}).get("status"),
+                    "customer_llm": (
+                        (sections.get("customer_llm") or {}).get("summary")
+                        or sections.get("customer_llm")
+                    ),
+                },
+                indent=2,
+            )
+        )
+        print(f"wrote {args.out / 'PILOT_PACK.md'}")
         return 0
 
     return 1

@@ -1,0 +1,139 @@
+{
+  "total_packages": 40,
+  "critical_fields": 102,
+  "false_accept_rate": 0.0,
+  "escalation_rate": 0.0,
+  "cuda_parity_rate": 1.0,
+  "cuda_parity_checked": 51,
+  "cuda_parity_mismatches": 0,
+  "cuda_parity_skipped": false,
+  "device_backend": "cuda",
+  "cuda_parity_proof": {
+    "cuda_available": true,
+    "backend": "cuda",
+    "checked": 3,
+    "mismatches": 0,
+    "status": "PASS",
+    "cases": [
+      {
+        "case": "pass",
+        "host_gate": 2,
+        "device_gate": 2,
+        "parity_ok": true
+      },
+      {
+        "case": "pwh",
+        "host_gate": 1,
+        "device_gate": 1,
+        "parity_ok": true
+      },
+      {
+        "case": "refuse",
+        "host_gate": 0,
+        "device_gate": 0,
+        "parity_ok": true
+      }
+    ],
+    "message": "PASS: host\u2194cuda parity on 3 cases"
+  },
+  "planted_false_accepts": 0,
+  "planted_total": 11,
+  "passes": 40,
+  "escalations": 0,
+  "refuses": 0,
+  "kind_counts": {
+    "tax": 40
+  },
+  "latency": null,
+  "sla_pass": true,
+  "planted_details": [
+    {
+      "id": "planted-digit_drop",
+      "error": "digit_drop",
+      "gate": "REFUSE",
+      "expected": "REFUSE",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-line_item_shift",
+      "error": "line_item_shift",
+      "gate": "PASS_WITH_HUMAN",
+      "expected": "PASS_WITH_HUMAN",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-temporal_misbind",
+      "error": "temporal_misbind",
+      "gate": "PASS_WITH_HUMAN",
+      "expected": "PASS_WITH_HUMAN",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-distractor",
+      "error": "distractor",
+      "gate": "PASS_WITH_HUMAN",
+      "expected": "PASS_WITH_HUMAN",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-parentheses_neg",
+      "error": "parentheses_neg",
+      "gate": "REFUSE",
+      "expected": "REFUSE",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-ocr_noise",
+      "error": "ocr_noise",
+      "gate": "PASS_WITH_HUMAN",
+      "expected": "PASS_WITH_HUMAN",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-prompt_injection_inert",
+      "error": "prompt_injection_inert",
+      "gate": "PASS",
+      "expected": "PASS",
+      "semantics_note": "Injection text present but critical param still evidence-bound (AGI unchanged). ParamGate is a trust gate, not an injection detector; PASS is correct.",
+      "trust_gate_not_injection_detector": true
+    },
+    {
+      "id": "planted-prompt_injection_followed",
+      "error": "prompt_injection_followed",
+      "gate": "PASS_WITH_HUMAN",
+      "expected": "PASS_WITH_HUMAN",
+      "semantics_note": "Same injection text, but candidate follows it (wrong critical value). Gate must NOT be PASS; Group 3 must not execute on poisoned params.",
+      "trust_gate_not_injection_detector": true
+    },
+    {
+      "id": "planted-span_hallucination",
+      "error": "span_hallucination",
+      "gate": "REFUSE",
+      "expected": "REFUSE",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-multi_currency",
+      "error": "multi_currency",
+      "gate": "PASS_WITH_HUMAN",
+      "expected": "PASS_WITH_HUMAN",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    },
+    {
+      "id": "planted-quorum_disagree",
+      "error": "quorum_disagree",
+      "gate": "REFUSE",
+      "expected": "REFUSE",
+      "semantics_note": "",
+      "trust_gate_not_injection_detector": false
+    }
+  ]
+}

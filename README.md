@@ -11,10 +11,11 @@ is allowed through.
 
 | | |
 |---|---|
-| **Package** | `paramgate` `0.2.2` |
+| **Package** | `paramgate` `0.2.3` |
 | **Python** | ≥ 3.10 |
 | **License** | Apache-2.0 |
-| **Specs** | [`docs/`](docs/README.md) (v2.2.0) |
+| **Specs** | [`docs/`](docs/README.md) (v2.2.0 + 2026-08-09 status) |
+| **Pilot evidence** | [`reports/pilot_pack/PILOT_PACK.md`](reports/pilot_pack/PILOT_PACK.md) |
 
 ---
 
@@ -44,12 +45,13 @@ Optional extras:
 
 ```powershell
 python -m pip install -e ".[dev,cuda,kms-azure]"
+. .\scripts\setup_cuda_env.ps1   # Windows Numba NVVM/cudart shim (optional; auto on import)
 ```
 
 | Extra | Purpose |
 |-------|---------|
 | `dev` | pytest, coverage, grpcio-tools |
-| `cuda` | Numba CUDA device path (requires GPU) |
+| `cuda` | Numba + CUDA 12 NVVM/runtime wheels (requires NVIDIA GPU) |
 | `kms-azure` | Azure Key Vault wrap for Ed25519 envelope keys (**preferred**) |
 | `kms-aws` | boto3 for AWS KMS-envelope keys (optional) |
 | `kms` | alias of `kms-azure` |
@@ -229,21 +231,33 @@ powershell -File scripts/build_cpp_gate.ps1
 paramgate_gate_enforce signed.fbs public.pem <key_id> capital_gains_v3
 ```
 
-Pytest: `tests/test_cpp_gate_enforce.py` (skipped until binaries are built).
+Pytest: `tests/test_cpp_gate_enforce.py` (unskipped when binaries are on `PARAMGATE_GATE_ENFORCE`).
+
+### Proof / pilot CLIs
+
+```powershell
+paramgate-gate bench --require-cuda --packages 40
+paramgate-gate bench-perf --out reports/perf
+paramgate-gate bench-arch --out reports/arch_e2e
+paramgate-gate bench-customer-llm --out reports/customer_llm   # needs Gemini key
+paramgate-gate pilot-pack --out reports/pilot_pack
+paramgate-gate compliance --out reports/compliance
+```
 
 ---
 
 ## Layout
 
 ```
-paramgate/           Python package (ingest, spans, quorum, gate, bench, cuda, keys)
+paramgate/           Python package (ingest, spans, quorum, gate, bench, cuda, llm, ops, keys)
 cpp/gate/            C++ canonicalize + FlatBuffer Group 3 enforce
 cuda/kernels/        Experimental .cu kernels
 schemas/             paramgate.fbs (FlatBuffers schema)
 proto/               gRPC Group3Gate
 tests/               pytest suite
-docs/                System design, implementation plan, G4 suite
-scripts/             proto codegen, C++ build helpers
+docs/                System design, implementation plan, G4 suite, handoffs
+reports/             Generated proof / pilot / perf artifacts
+scripts/             proto codegen, C++ build, CUDA env shim
 ```
 
 ---
@@ -257,17 +271,18 @@ scripts/             proto codegen, C++ build helpers
 | [docs/PARAMGATE_MASTER_SPECIFICATION.md](docs/PARAMGATE_MASTER_SPECIFICATION.md) | Executive index |
 | [docs/FINANCEPACKBENCH_G4_ADVERSARIAL_SUITE.md](docs/FINANCEPACKBENCH_G4_ADVERSARIAL_SUITE.md) | Adversarial suite |
 | [docs/FINANCEPACKBENCH_PROMPT_INJECTION_SEMANTICS.md](docs/FINANCEPACKBENCH_PROMPT_INJECTION_SEMANTICS.md) | Why inert injection can still `PASS` |
-| [docs/handoff/](docs/handoff/README.md) | Agent handoffs |
+| [docs/handoff/](docs/handoff/README.md) | Agent handoffs + baselines |
 | [docs/handoff/AZURE_OPS.md](docs/handoff/AZURE_OPS.md) | Azure Key Vault + CMake/OpenSSL on Azure |
+| [reports/pilot_pack/PILOT_PACK.md](reports/pilot_pack/PILOT_PACK.md) | Latest pilot evidence pack |
 
 ---
 
 ## Honest scope notes
 
 - **Security boundary** = `enforce_group3_boundary` / gRPC / C++ enforce — not `@parameter_gated` alone.
-- **CUDA:** real device parity requires Numba + GPU (`backend="cuda"`). `cuda_sim` is a host predicate self-check for CI without a GPU.
+- **CUDA:** real device parity requires Numba + GPU (`backend="cuda"`). `cuda_sim` is a host predicate self-check for CI without a GPU. Prefer resident/warm path; never redefine kernels per request.
 - **HSM:** `gen-hsm-key` is software encrypted-at-rest, not PKCS#11 hardware.
-- **Corpus:** FinancePackBench uses deterministic synthetic packs (optional synthetic PDFs); not a production customer-PDF library.
+- **Corpus:** FinancePackBench + ugly corpus are deterministic synthetic packs; not a production customer-PDF library.
 - **Prompt injection:** ParamGate is an execution trust gate for grounded parameters — see the injection semantics doc before claiming “injection defense.”
 
 ---

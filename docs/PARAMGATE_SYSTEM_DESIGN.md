@@ -87,6 +87,24 @@ The ParamGate System enforces an explicit trust boundary between probabilistic L
 
 The host-side C++ path remains the production authority. CUDA is promoted only when this parity invariant holds and host latency SLOs require acceleration.
 
+**Implementation note (2026-08-09):** Decision parity host↔Numba CUDA is empirically **PASS** (3/3 core scenarios; pytest green). Production authority for signed manifests remains Python/C++ Ed25519 enforce. Prefer **module-level kernels** + **resident GPU buffers** (`ResidentCudaVerifier`) for warm/batch paths; do not redefine `@cuda.jit` per request. Single-request C++ CLI latency is dominated by process spawn unless in-process/gRPC.
+
+---
+
+## Implementation Status Addendum (2026-08-09)
+
+Normative contracts above are unchanged. Current engineering proof (see `docs/handoff/` and `reports/pilot_pack/`):
+
+| Area | Status |
+|------|--------|
+| Python Group 3 enforce + attestation | Production path |
+| C++ FlatBuffer enforce + canonicalize | Built; pytest **0 skips** |
+| CUDA gate decisions vs host predicates | **PASS** (real GPU) |
+| Warm resident CUDA + batch SoA | Implemented; batch=1024 ≫ CPU host throughput |
+| Human review UI / compliance pack | Implemented |
+| Ugly-doc + LLM critical FA (synthetic) | FA=0 on pilot pack (8 packs) |
+| Live customer fax corpus | Not yet |
+
 ---
 
 ## 2. Quorum Disagreement Thresholds & Status Naming Alignment

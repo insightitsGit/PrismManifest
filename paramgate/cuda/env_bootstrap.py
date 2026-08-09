@@ -53,16 +53,30 @@ def ensure_cuda_home_shim(root: Path | None = None) -> Path | None:
     (shim / "nvvm" / "bin").mkdir(parents=True, exist_ok=True)
     (shim / "nvvm" / "libdevice").mkdir(parents=True, exist_ok=True)
     (shim / "bin").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(pip_nvvm_dll, shim / "nvvm" / "bin" / "nvvm64_40_0.dll")
-    shutil.copy2(pip_nvvm_dll, shim / "nvvm" / "bin" / "nvvm.dll")
-    shutil.copy2(pip_libdevice, shim / "nvvm" / "libdevice" / "libdevice.10.bc")
-    shutil.copy2(pip_cudart, shim / "bin" / "cudart64_12.dll")
-    shutil.copy2(pip_cudart, shim / "bin" / "cudart.dll")
+
+    def _copy_if_needed(src: Path, dst: Path) -> None:
+        try:
+            if dst.is_file() and dst.stat().st_size == src.stat().st_size:
+                return
+            shutil.copy2(src, dst)
+        except PermissionError:
+            # DLL already mapped by another process — leave existing shim file.
+            if not dst.is_file():
+                raise
+
+    _copy_if_needed(pip_nvvm_dll, shim / "nvvm" / "bin" / "nvvm64_40_0.dll")
+    _copy_if_needed(pip_nvvm_dll, shim / "nvvm" / "bin" / "nvvm.dll")
+    _copy_if_needed(pip_libdevice, shim / "nvvm" / "libdevice" / "libdevice.10.bc")
+    _copy_if_needed(pip_cudart, shim / "bin" / "cudart64_12.dll")
+    _copy_if_needed(pip_cudart, shim / "bin" / "cudart.dll")
 
     os.environ["CUDA_HOME"] = str(shim)
     os.environ["CUDA_PATH"] = str(shim)
     prefix = f"{shim / 'bin'}{os.pathsep}{shim / 'nvvm' / 'bin'}{os.pathsep}{pip_cudart.parent}"
-    os.environ["PATH"] = prefix + os.pathsep + os.environ.get("PATH", "")
+    # Avoid duplicating shim paths on every import
+    path = os.environ.get("PATH", "")
+    if str(shim / "bin") not in path:
+        os.environ["PATH"] = prefix + os.pathsep + path
 
     # Clear Numba path cache if already imported
     try:

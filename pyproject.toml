@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paramgate"
-version = "0.2.2"
+version = "0.2.3"
 description = "ParamGate: zero-trust tool-argument gate for deterministic AI tool execution"
 readme = "README.md"
 requires-python = ">=3.10"
