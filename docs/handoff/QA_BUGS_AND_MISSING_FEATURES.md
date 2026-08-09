@@ -3,31 +3,30 @@
 | Field | Value |
 |-------|-------|
 | **Audience** | Next agent / engineer |
-| **Baseline** | See [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md) + re-run `pytest -q` |
-| **Pilot pack** | [PILOT_PACK_HANDOFF.md](./PILOT_PACK_HANDOFF.md) / `reports/pilot_pack/` |
+| **Baseline** | [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md) + [`reports/PROD_GAPS_RUN_2026-08-09.md`](../../reports/PROD_GAPS_RUN_2026-08-09.md) |
 | **Updated** | 2026-08-09 |
 
 ---
 
 ## Closed in-tree (do not re-open)
 
-- C++ FlatBuffer gate + canonicalize (0 skips when binaries set)
-- Real CUDA host↔device decision parity + resident/warm/batch
-- Per-request `@cuda.jit` latency bug fixed
+- C++ FlatBuffer gate + **in-process** `paramgate_c.dll` (~0.08 ms vs ~11 ms CLI spawn)
+- Real CUDA host↔device decision parity + resident/warm/batch + stream-fused path
+- **500-pack** Python×C++×CUDA manifest/decision/signing-hash parity (`bench-manifest-parity`)
 - Tax-year-at-span binding; semantic B3 FA=0
 - Compliance, review UI, keys (local/HSM/Azure ephemeral)
-- Ugly synthetic PDF + Gemini LLM FA=0 (key deleted)
+- Ugly synthetic PDF + Gemini LLM FA=0 (prior keyed run)
+- Customer PDF corpus **loader/SLA harness** (`bench-customer-pdf`)
+- LLM multi-model / scale harness (`bench-llm-scale`, stub or keyed)
 - `pilot-pack` / `bench-perf` / `bench-arch` / `bench-customer-llm`
 
 ---
 
-## Still open
+## Still open (needs external input or CUDA C++)
 
-1. Live **customer fax/scanned** PDF corpus SLA  
-2. Multi-model / large-N LLM critical-FA study  
-3. Full 500-pack C++×CUDA **manifest bit-identity** (decision parity already PASS)  
-4. CUDA Graphs / TMA (plan stretch)  
-5. In-process/gRPC C++ path (CLI spawn ≠ compute latency)
+1. Live **customer fax/scanned** PDFs in `.corpus/customer` (harness ready; synthetic ≠ live SLA)
+2. **Keyed** multi-model / large-N LLM critical-FA study (harness ready; stub ≠ Gemini)
+3. True **CUDA Graphs capture** + **TMA** (stream-fused delivered; Graphs/TMA need CUDA C++ / cuda-python capture)
 
 ---
 
@@ -35,8 +34,12 @@
 
 ```powershell
 . .\scripts\setup_cuda_env.ps1
+$env:Path = "C:\Program Files\OpenSSL-Win64\bin;$env:Path"
 $env:PARAMGATE_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\paramgate_gate_enforce.exe"
+$env:PARAMGATE_C_DLL = "$PWD\cpp\gate\build\Release\paramgate_c.dll"
 python -m pytest -q
-paramgate-gate bench --require-cuda --packages 40
-paramgate-gate pilot-pack --out reports/pilot_pack --skip-llm
+paramgate-gate bench-manifest-parity --packages 500 --require-cuda
+paramgate-gate bench-cuda-graphs
+paramgate-gate bench-llm-scale --packs 64 --stub
+paramgate-gate bench-customer-pdf --corpus .corpus/customer --seed-synthetic
 ```

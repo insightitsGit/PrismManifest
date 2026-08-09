@@ -50,11 +50,15 @@ def launch_gate_kernel(
     d_hits,
     d_fgates,
     n_e: int,
+    stream=None,
 ) -> None:
     f = d_dis.shape[0]
     threads = 128 if f >= 128 else 32
     blocks = max(1, (f + threads - 1) // threads)
-    gate_verify_kernel[blocks, threads](
+    launch = gate_verify_kernel[blocks, threads]
+    if stream is not None:
+        launch = gate_verify_kernel[blocks, threads, stream]
+    launch(
         d_dis,
         d_ocr,
         d_span,

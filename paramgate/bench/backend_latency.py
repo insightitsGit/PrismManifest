@@ -62,6 +62,25 @@ def _cpp_samples(iterations: int, warmup: int) -> list[float] | None:
     return samples or None
 
 
+def _cpp_inprocess_samples(iterations: int, warmup: int) -> list[float] | None:
+    from paramgate.cpp_bridge import cpp_inprocess_available, enforce_fb_inprocess
+
+    if not cpp_inprocess_available():
+        return None
+    keyring = KeyRing.generate(key_id="lat-cpp-ip")
+    pem = keyring.export_public_pem()
+    samples: list[float] = []
+    for i in range(warmup + iterations):
+        m, fb = _sample_signed_manifest(keyring)
+        raw = fb if fb else encode_manifest(m)
+        t0 = time.perf_counter()
+        res = enforce_fb_inprocess(raw, public_pem=pem, key_id=keyring.key_id)
+        dt = (time.perf_counter() - t0) * 1000.0
+        if i >= warmup and res.code == 0:
+            samples.append(dt)
+    return samples or None
+
+
 def _device_samples(iterations: int, warmup: int, backend: str) -> list[float] | None:
     micros = np.array([450000_000000], dtype=np.int64)
     fps = np.array([micro_fingerprint_prefix(int(micros[0]))], dtype=np.uint64)
@@ -124,7 +143,9 @@ def run_backend_latency(
         ),
     ]
     cpp = _cpp_samples(iterations, min(warmup, 5))
-    rows.append(_row("C++_enforce", cpp, "PASS" if cpp else "SKIP"))
+    rows.append(_row("C++_CLI_spawn", cpp, "PASS" if cpp else "SKIP"))
+    cpp_ip = _cpp_inprocess_samples(iterations, warmup)
+    rows.append(_row("C++_inprocess", cpp_ip, "PASS" if cpp_ip else "SKIP"))
 
     if cuda_available() and resolve_device_backend() == "cuda":
         rows.append(

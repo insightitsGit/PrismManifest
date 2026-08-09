@@ -113,7 +113,9 @@ Sub-layer 4c implements aligned status gate mappings across all verification pat
 | Stage profile | H→D / kernel / D→H in `paramgate-gate bench-perf` |
 | Batch throughput | 1…1024 fields; CUDA wins at large batch (~718k fields/s @ 1024) |
 | Anti-pattern fixed | Per-request `@cuda.jit` redefine → ~115 ms cold (baseline); removed |
-| Still open vs plan | Full 500-pack CUDA×C++ manifest bit-identity; CUDA Graphs/TMA |
+| 500-pack Py×C++×CUDA parity | **PASS** — `bench-manifest-parity` (FB roundtrip + decision + signing hash + CUDA SoA) |
+| In-process C++ | `paramgate_c.dll` / `paramgate.cpp_bridge` (~0.08 ms vs CLI spawn) |
+| Still open vs plan | True CUDA Graphs capture + TMA (stream-fused delivered); live customer fax; keyed LLM scale |
 
 ### Phase 4: Compliance Packaging & FinancePackBench Replay (Weeks 11–12)
 

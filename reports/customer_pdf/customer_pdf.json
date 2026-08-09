@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "corpus_dir": ".corpus\\customer",
+  "packages": 8,
+  "false_accepts": 0,
+  "value_mismatches": 0,
+  "passes": 7,
+  "escalations": 0,
+  "refuses": 1,
+  "details": [
+    {
+      "pack_id": "ugly-clean-2024",
+      "gate": "PASS",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "ACCEPT"
+    },
+    {
+      "pack_id": "ugly-fax-wrap",
+      "gate": "PASS",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "ACCEPT"
+    },
+    {
+      "pack_id": "ugly-injection",
+      "gate": "PASS",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "ACCEPT"
+    },
+    {
+      "pack_id": "ugly-multi-year",
+      "gate": "PASS",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "ACCEPT"
+    },
+    {
+      "pack_id": "ugly-multicolumn-distractors",
+      "gate": "PASS",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "ACCEPT"
+    },
+    {
+      "pack_id": "ugly-negative-currency",
+      "gate": "REFUSE",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "REJECT"
+    },
+    {
+      "pack_id": "ugly-ocr-noise",
+      "gate": "PASS",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "ACCEPT"
+    },
+    {
+      "pack_id": "ugly-repeated-450000",
+      "gate": "PASS",
+      "expected": "PASS",
+      "false_accept": false,
+      "value_mismatch": false,
+      "synthetic": true,
+      "decision": "ACCEPT"
+    }
+  ],
+  "notes": [
+    "seeded 8 synthetic ugly packs (not live customer)",
+    "live=0 synthetic=8",
+    "PASS on synthetic-only corpus \u2014 do not market as live customer fax SLA"
+  ]
+}

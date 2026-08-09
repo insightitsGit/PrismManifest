@@ -1,0 +1,32 @@
+{
+  "packages": 500,
+  "planted": 11,
+  "fb_roundtrip_ok": 511,
+  "fb_roundtrip_fail": 0,
+  "py_cpp_decision_ok": 511,
+  "py_cpp_decision_fail": 0,
+  "signing_hash_ok": 511,
+  "signing_hash_fail": 0,
+  "signing_hash_skipped": 0,
+  "cuda_decision_ok": 511,
+  "cuda_decision_fail": 0,
+  "cuda_skipped": 0,
+  "cpp_path": "inprocess",
+  "device_backend": "cuda",
+  "pass": true,
+  "mismatch_count": 0,
+  "mismatches_head": [],
+  "elapsed_s": 2.290266500087455,
+  "bridge": {
+    "inprocess_available": true,
+    "inprocess_version": "paramgate_c/0.2.3",
+    "cli_available": true,
+    "cli_path": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+    "dll_candidates": [
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll"
+    ]
+  }
+}

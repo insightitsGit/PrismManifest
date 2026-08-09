@@ -38,6 +38,13 @@ $Env:PARAMGATE_GATE_ENFORCE = (Get-ChildItem -Recurse $Build -Filter "paramgate_
 $Env:PARAMGATE_CANONICALIZE = (Get-ChildItem -Recurse $Build -Filter "paramgate_canonicalize*" |
     Where-Object { $_.Extension -in ".exe", "" } |
     Select-Object -First 1).FullName
+$Dll = Get-ChildItem -Recurse $Build -Filter "paramgate_c.dll" | Select-Object -First 1
+if ($Dll) {
+  $Env:PARAMGATE_C_DLL = $Dll.FullName
+  Write-Host "PARAMGATE_C_DLL=$Env:PARAMGATE_C_DLL"
+} else {
+  Write-Host "WARN: paramgate_c.dll not found (in-process bridge unavailable)"
+}
 
 Write-Host "Built. Run: python -m pytest -q tests/test_cpp_gate_enforce.py"
 Write-Host "PARAMGATE_GATE_ENFORCE=$Env:PARAMGATE_GATE_ENFORCE"

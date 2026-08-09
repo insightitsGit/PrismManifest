@@ -5,8 +5,9 @@ Markdown handoffs for the next agent or engineer.
 | Document | Purpose |
 |----------|---------|
 | [QA_BUGS_AND_MISSING_FEATURES.md](./QA_BUGS_AND_MISSING_FEATURES.md) | Open bugs, missing features, closed items, verify commands, suggested work order |
-| [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md) | **Latest** local full run: **93 passed** + CUDA/perf/pilot (`PARAMGATE-LOCAL-FULL-2026-08-09_002950`) |
-| [`reports/FULL_LOCAL_RUN_2026-08-09.md`](../../reports/FULL_LOCAL_RUN_2026-08-09.md) | Saved local full-run report + artifact index |
+| [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md) | **Latest** pytest **100 passed** + prod-gaps slice |
+| [`reports/PROD_GAPS_RUN_2026-08-09.md`](../../reports/PROD_GAPS_RUN_2026-08-09.md) | 500-pack parity, in-process C++, graphs/LLM/customer harness |
+| [`reports/FULL_LOCAL_RUN_2026-08-09.md`](../../reports/FULL_LOCAL_RUN_2026-08-09.md) | Prior local full-run report |
 | [PARAMGATE_GPU_BASELINE_2026-08-09.md](./PARAMGATE_GPU_BASELINE_2026-08-09.md) | Frozen proven list + CUDA/C++ research next steps |
 | [`reports/perf/PERF_CAMPAIGN.md`](../../reports/perf/PERF_CAMPAIGN.md) | CUDA stages, C++ spawn breakdown, warm/batch (run: `bench-perf`) |
 | [`reports/pilot_pack/PILOT_PACK.md`](../../reports/pilot_pack/PILOT_PACK.md) | **Pilot pack** steps 5–7 (arch E2E, ugly+LLM FA, compliance) |

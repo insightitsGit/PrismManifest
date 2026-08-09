@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "mode": "stream_fused",
+  "tma_status": "SKIP",
+  "warm_p50_ms": 1.4139999402686954,
+  "graph_p50_ms": 1.2008999474346638,
+  "parity_ok": true,
+  "notes": [
+    "TMA (tensor memory accelerator) requires CUDA C++ kernels \u2014 not in Numba path",
+    "CUDA Graph capture not available through Numba; measured stream-fused async path instead (honest: not Graphs)",
+    "status PASS means stream_fused parity OK; graphs remain SKIP"
+  ],
+  "iterations": 40
+}

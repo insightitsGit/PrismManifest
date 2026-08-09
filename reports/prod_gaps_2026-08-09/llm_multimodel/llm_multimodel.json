@@ -1,0 +1,40 @@
+{
+  "models": [
+    "gemini-flash-lite-latest"
+  ],
+  "n_packs": 64,
+  "mode": "stub",
+  "critical_false_accepts": 0,
+  "total_cases": 64,
+  "estimated_cost_usd": 0.0,
+  "aborted_budget": false,
+  "hard_budget_usd": 20.0,
+  "per_model": {
+    "gemini-flash-lite-latest": {
+      "false_pass": 0,
+      "value_mismatches": 0,
+      "summary": {
+        "model": "gemini-flash-lite-latest",
+        "cases": 64,
+        "Correct PASS": 48,
+        "False PASS": 0,
+        "Correct HUMAN": 0,
+        "Correct REFUSE": 0,
+        "False refusal": 8,
+        "critical_false_accept_rate": 0.0,
+        "End-to-end p50_ms": 1.5823000576347113,
+        "End-to-end p95_ms": 2.4636049405671634,
+        "End-to-end p99_ms": 28.025911980075644,
+        "usage": {},
+        "aborted_budget": false,
+        "hard_budget_usd": 20.0
+      },
+      "estimated_cost_usd": 0.0,
+      "cases": 64
+    }
+  },
+  "notes": [
+    "stub mode \u2014 no Gemini calls; harness/scale validation only"
+  ],
+  "pass": true
+}

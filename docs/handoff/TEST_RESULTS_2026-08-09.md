@@ -6,7 +6,8 @@
 | **Run ID** | `PARAMGATE-LOCAL-FULL-2026-08-09_002950` |
 | **Full report** | [`reports/FULL_LOCAL_RUN_2026-08-09.md`](../../reports/FULL_LOCAL_RUN_2026-08-09.md) |
 | **Artifacts** | [`reports/local_full_run_2026-08-09_002950/`](../../reports/local_full_run_2026-08-09_002950/) |
-| **Pytest** | **93 passed, 0 skipped, 0 failed** (~4.35s) |
+| **Pytest** | **100 passed** (post prod-gaps slice) |
+| **Prod gaps** | [`reports/PROD_GAPS_RUN_2026-08-09.md`](../../reports/PROD_GAPS_RUN_2026-08-09.md) — 500-pack parity PASS; C++ in-process ~0.08 ms |
 | **CUDA parity** | **PASS** — 3 checked, 0 mismatches |
 | **Bench CUDA** | `sla_pass: true`, FA=0, planted FA=0, parity 1.0 (51 checks) |
 | **Bench perf** | warm p50 **1.27 ms**; cuda/cpp/batch **PASS** |

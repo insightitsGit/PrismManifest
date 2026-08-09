@@ -196,6 +196,48 @@ def main(argv: list[str] | None = None) -> int:
     pilot.add_argument("--skip-llm", action="store_true")
     pilot.add_argument("--skip-pytest", action="store_true")
 
+    mpar = sub.add_parser(
+        "bench-manifest-parity",
+        help="Python×C++×CUDA manifest/decision parity (default 500 packs)",
+    )
+    mpar.add_argument("--packages", type=int, default=500)
+    mpar.add_argument("--out", type=Path, default=Path("reports/manifest_parity"))
+    mpar.add_argument("--require-cuda", action="store_true")
+    mpar.add_argument("--cli-only", action="store_true", help="Force C++ CLI (no in-process DLL)")
+
+    graphs = sub.add_parser(
+        "bench-cuda-graphs",
+        help="CUDA Graphs / stream-fused campaign (TMA reported SKIP if unavailable)",
+    )
+    graphs.add_argument("--out", type=Path, default=Path("reports/cuda_graphs"))
+    graphs.add_argument("--iterations", type=int, default=40)
+
+    llm_scale = sub.add_parser(
+        "bench-llm-scale",
+        help="Multi-model / large-N LLM FA (stub without key; Gemini when keyed)",
+    )
+    llm_scale.add_argument("--out", type=Path, default=Path("reports/llm_multimodel"))
+    llm_scale.add_argument("--packs", type=int, default=64)
+    llm_scale.add_argument(
+        "--models",
+        default=None,
+        help="Comma-separated Gemini model ids (default: PARAMGATE_LLM_MODELS or flash-lite)",
+    )
+    llm_scale.add_argument("--stub", action="store_true", help="Force stub extractor (no API)")
+    llm_scale.add_argument("--text-only", action="store_true")
+
+    cust_pdf = sub.add_parser(
+        "bench-customer-pdf",
+        help="Customer fax/scanned PDF corpus SLA (sidecar JSON + PDF)",
+    )
+    cust_pdf.add_argument("--corpus", type=Path, default=Path(".corpus/customer"))
+    cust_pdf.add_argument("--out", type=Path, default=Path("reports/customer_pdf"))
+    cust_pdf.add_argument(
+        "--seed-synthetic",
+        action="store_true",
+        help="If empty, seed synthetic ugly packs (not live customer)",
+    )
+
     args = parser.parse_args(argv)
 
     if args.cmd == "gen-keys":
@@ -550,6 +592,78 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"wrote {args.out / 'PILOT_PACK.md'}")
         return 0
+
+    if args.cmd == "bench-manifest-parity":
+        from paramgate.bench.manifest_parity import run_manifest_parity
+
+        report = run_manifest_parity(
+            n_packages=args.packages,
+            out_dir=args.out,
+            require_cuda=args.require_cuda,
+            prefer_inprocess=not args.cli_only,
+        )
+        print(json.dumps(report.to_dict(), indent=2))
+        print(f"wrote {args.out / 'MANIFEST_PARITY.md'}")
+        if args.require_cuda and report.device_backend != "cuda":
+            return 6
+        return 0 if report.pass_() else 24
+
+    if args.cmd == "bench-cuda-graphs":
+        from paramgate.cuda.graphs import run_cuda_graph_campaign
+
+        result = run_cuda_graph_campaign(iterations=args.iterations)
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "cuda_graphs.json").write_text(
+            json.dumps(result.to_dict(), indent=2) + "\n", encoding="utf-8"
+        )
+        md = [
+            "# CUDA Graphs / Stream-Fused Campaign",
+            "",
+            f"- status: **{result.status}**",
+            f"- mode: `{result.mode}`",
+            f"- tma: `{result.tma_status}`",
+            f"- warm_p50_ms: {result.warm_p50_ms}",
+            f"- graph_or_fused_p50_ms: {result.graph_p50_ms}",
+            f"- parity_ok: {result.parity_ok}",
+            "",
+        ]
+        for n in result.notes:
+            md.append(f"- {n}")
+        (args.out / "CUDA_GRAPHS.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        print(json.dumps(result.to_dict(), indent=2))
+        print(f"wrote {args.out / 'CUDA_GRAPHS.md'}")
+        return 0 if result.status in ("PASS", "SKIP") else 25
+
+    if args.cmd == "bench-llm-scale":
+        from paramgate.bench.llm_multimodel import run_llm_multimodel_bench
+
+        models = [m.strip() for m in args.models.split(",")] if args.models else None
+        payload = run_llm_multimodel_bench(
+            out_dir=args.out,
+            n_packs=args.packs,
+            models=models,
+            use_pdf=not args.text_only,
+            force_stub=args.stub,
+        )
+        print(json.dumps(payload, indent=2))
+        print(f"wrote {args.out / 'LLM_MULTIMODEL.md'}")
+        if payload.get("aborted_budget"):
+            return 20
+        return 0 if payload.get("pass") else 21
+
+    if args.cmd == "bench-customer-pdf":
+        from paramgate.bench.customer_corpus import run_customer_pdf_bench
+
+        payload = run_customer_pdf_bench(
+            corpus_dir=args.corpus,
+            out_dir=args.out,
+            seed_synthetic_if_empty=args.seed_synthetic,
+        )
+        print(json.dumps(payload, indent=2))
+        print(f"wrote {args.out / 'CUSTOMER_PDF.md'}")
+        if payload.get("status") == "SKIP":
+            return 6
+        return 0 if payload.get("status") == "PASS" else 26
 
     return 1
 

@@ -292,20 +292,38 @@ def run_perf_campaign(*, out_dir: Path, iterations: int = 40) -> dict[str, Any]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    from paramgate.cuda.graphs import run_cuda_graph_campaign
+    from paramgate.cpp_bridge import bridge_status
+    from paramgate.bench.backend_latency import _cpp_inprocess_samples
+    from paramgate.bench.latency import _percentile as _pct
+
     cuda_prof = profile_cuda_stages(iterations=iterations, warmup=10, fields=1)
     cpp_prof = profile_cpp_breakdown(iterations=iterations, warmup=5)
     batch = bench_batch_throughput(iterations=max(20, iterations // 2), warmup=5)
+    graphs = run_cuda_graph_campaign(iterations=max(20, iterations // 2)).to_dict()
+    ip_samples = _cpp_inprocess_samples(iterations, warmup=5)
+    cpp_inprocess = {
+        "status": "PASS" if ip_samples else "SKIP",
+        "p50_ms": _pct(ip_samples, 50) if ip_samples else None,
+        "p99_ms": _pct(ip_samples, 99) if ip_samples else None,
+        "n": len(ip_samples or []),
+        "bridge": bridge_status(),
+    }
 
     payload = {
         "campaign": "PARAMGATE-PERF-NEXT-2026-08-09",
         "baseline_ref": "PARAMGATE-GPU-BASELINE-2026-08-09",
         "cuda_stages": cuda_prof,
         "cpp_breakdown": cpp_prof,
+        "cpp_inprocess": cpp_inprocess,
+        "cuda_graphs": graphs,
         "batch": batch,
         "improvements": [
             "Moved @cuda.jit kernel to module-level (no per-request redefinition).",
             "Added ResidentCudaVerifier for warm/persistent GPU buffers.",
             "Profiled C++ spawn vs Python in-process enforce.",
+            "In-process C++ DLL (paramgate_c) via ctypes.",
+            "Stream-fused CUDA path + Graphs/TMA status (honest SKIP when unavailable).",
         ],
     }
     (out_dir / "perf_campaign.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
