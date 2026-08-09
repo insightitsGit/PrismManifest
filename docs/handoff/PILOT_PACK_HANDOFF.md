@@ -6,8 +6,9 @@
 | **Bundle** | [`reports/pilot_pack/PILOT_PACK.md`](../../reports/pilot_pack/PILOT_PACK.md) |
 | **Pytest** | **93 passed** (refreshed 2026-08-09 post-doc sync) |
 | **CUDA parity** | **PASS** |
-| **Ugly+LLM critical FA** | **0.0%** on prior keyed run (8 cases; 7 PASS, 1 HUMAN on negative paren — not FA). Latest refresh used `--skip-llm` |
-| **LLM cost** | ~$0.0007; ephemeral Gemini key **deleted** |
+| **Ugly+LLM critical FA** | **0.0%** — full keyed re-run 2026-08-09 (8 + 64 scale + pilot); see [`reports/LLM_FULL_RUN_2026-08-09.md`](../../reports/LLM_FULL_RUN_2026-08-09.md) |
+| **LLM cost** | ~$0.007 total est.; ephemeral Gemini key **created then deleted** |
+| **Cloud cleanup** | Azure paramgate RGs **none**; GCP only `InsightITS-Website-Chat-v2` left |
 
 ## Commands
 

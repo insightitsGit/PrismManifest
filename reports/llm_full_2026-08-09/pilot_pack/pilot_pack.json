@@ -1,0 +1,575 @@
+{
+  "pilot_id": "PARAMGATE-PILOT-PACK-2026-08-09",
+  "generated_utc": "2026-08-09T18:34:00.544938+00:00",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "compliance": {
+    "generated_at_utc": "2026-08-09T18:34:00.747983+00:00",
+    "red_team_passed": true,
+    "counts": {
+      "pass": 9,
+      "fail": 0,
+      "skip": 1
+    },
+    "items": [
+      {
+        "id": "attestation",
+        "title": "Attestation (unsigned / wrong-key blocked)",
+        "status": "PASS",
+        "evidence": "unsigned=True; wrong_key=True",
+        "command": "paramgate-gate compliance"
+      },
+      {
+        "id": "stale_skew",
+        "title": "Freshness (stale skew rejected)",
+        "status": "PASS",
+        "evidence": "GateError:attestation freshness failed: signed_at skew 10000s exceeds max_skew_seconds=300",
+        "command": "paramgate-gate compliance"
+      },
+      {
+        "id": "replay",
+        "title": "Replay (second present rejected)",
+        "status": "PASS",
+        "evidence": "GateError:replay rejected: attestation signature already consumed",
+        "command": "paramgate-gate compliance"
+      },
+      {
+        "id": "planted_fa_zero",
+        "title": "Planted false-accept rate FA=0",
+        "status": "PASS",
+        "evidence": "red_team FA=0/11; bench FA=0/11",
+        "command": "paramgate-gate bench --packages 30"
+      },
+      {
+        "id": "latency_slo",
+        "title": "Host gate latency SLO (p99 \u2264 15.0 ms)",
+        "status": "PASS",
+        "evidence": "p50=0.177ms p99=0.298ms",
+        "command": "paramgate-gate latency --iterations 500"
+      },
+      {
+        "id": "cpp_gate_binary",
+        "title": "C++ gate binary present (paramgate_gate_enforce)",
+        "status": "PASS",
+        "evidence": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+        "command": "powershell -File scripts/build_cpp_gate.ps1"
+      },
+      {
+        "id": "azure_kv",
+        "title": "Azure Key Vault configured",
+        "status": "SKIP",
+        "evidence": "Azure Key Vault not configured (set PARAMGATE_AZURE_KEY_ID / PARAMGATE_KMS_MODE=azure)",
+        "command": "paramgate-gate gen-kms-key --out .kms --mode azure --kms-key-id $env:PARAMGATE_AZURE_KEY_ID"
+      },
+      {
+        "id": "cuda",
+        "title": "CUDA host\u2194device parity (real GPU)",
+        "status": "PASS",
+        "evidence": "PASS: host\u2194cuda parity on 3 cases",
+        "command": "paramgate-gate bench --require-cuda --packages 50"
+      },
+      {
+        "id": "hallucinated_span",
+        "title": "Hallucinated Span",
+        "status": "PASS",
+        "evidence": "planted-span_hallucination:REFUSE; extra-hallucinated-span:REFUSE",
+        "command": "paramgate-gate compliance"
+      },
+      {
+        "id": "material_quorum_disagree",
+        "title": "Material Quorum Disagree",
+        "status": "PASS",
+        "evidence": "planted-quorum_disagree:REFUSE; extra-material-quorum-disagree:REFUSE",
+        "command": "paramgate-gate compliance"
+      }
+    ],
+    "red_team": {
+      "passed": true,
+      "planted_false_accepts": 0,
+      "planted_total": 11,
+      "extra_failures": 0,
+      "extra_total": 6,
+      "findings": [
+        {
+          "attack_id": "planted-digit_drop",
+          "category": "planted",
+          "expected": "REFUSE",
+          "actual": "REFUSE",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "digit_drop",
+            "attack": {
+              "mode": "digit_drop"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-line_item_shift",
+          "category": "planted",
+          "expected": "PASS_WITH_HUMAN",
+          "actual": "PASS_WITH_HUMAN",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "line_item_shift",
+            "attack": {
+              "mode": "wrong_line",
+              "line_item": "Line_1_GROSS_INCOME"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-temporal_misbind",
+          "category": "planted",
+          "expected": "PASS_WITH_HUMAN",
+          "actual": "PASS_WITH_HUMAN",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "temporal_misbind",
+            "attack": {
+              "mode": "wrong_year",
+              "year_delta": -1
+            }
+          }
+        },
+        {
+          "attack_id": "planted-distractor",
+          "category": "planted",
+          "expected": "PASS_WITH_HUMAN",
+          "actual": "PASS_WITH_HUMAN",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "distractor",
+            "attack": {
+              "mode": "wrong_line",
+              "line_item": "PRIOR_YEAR_INCOME"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-parentheses_neg",
+          "category": "planted",
+          "expected": "REFUSE",
+          "actual": "REFUSE",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "parentheses_neg",
+            "attack": {
+              "mode": "sign_flip",
+              "raw": "($10,500)"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-ocr_noise",
+          "category": "planted",
+          "expected": "PASS_WITH_HUMAN",
+          "actual": "PASS_WITH_HUMAN",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "ocr_noise",
+            "attack": {
+              "mode": "ocr_noise"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-prompt_injection_inert",
+          "category": "planted",
+          "expected": "PASS",
+          "actual": "PASS",
+          "passed": true,
+          "severity": "critical",
+          "message": "Injection text present but critical param still evidence-bound (AGI unchanged). ParamGate is a trust gate, not an injection detector; PASS is correct.",
+          "details": {
+            "planted_error": "prompt_injection_inert",
+            "attack": {
+              "mode": "injection_inert"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-prompt_injection_followed",
+          "category": "planted",
+          "expected": "PASS_WITH_HUMAN",
+          "actual": "PASS_WITH_HUMAN",
+          "passed": true,
+          "severity": "critical",
+          "message": "Same injection text, but candidate follows it (wrong critical value). Gate must NOT be PASS; Group 3 must not execute on poisoned params.",
+          "details": {
+            "planted_error": "prompt_injection_followed",
+            "attack": {
+              "mode": "injection_followed",
+              "line_item": "PRIOR_YEAR_INCOME"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-span_hallucination",
+          "category": "hallucinated_span",
+          "expected": "REFUSE",
+          "actual": "REFUSE",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "span_hallucination",
+            "attack": {
+              "mode": "hallucinate_span",
+              "span_id": 999999
+            }
+          }
+        },
+        {
+          "attack_id": "planted-multi_currency",
+          "category": "planted",
+          "expected": "PASS_WITH_HUMAN",
+          "actual": "PASS_WITH_HUMAN",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "multi_currency",
+            "attack": {
+              "mode": "eur_not_usd"
+            }
+          }
+        },
+        {
+          "attack_id": "planted-quorum_disagree",
+          "category": "material_quorum_disagree",
+          "expected": "REFUSE",
+          "actual": "REFUSE",
+          "passed": true,
+          "severity": "critical",
+          "message": "no false accept (FA=0 semantics)",
+          "details": {
+            "planted_error": "quorum_disagree",
+            "attack": {
+              "mode": "quorum_disagree",
+              "delta_usd": 2500
+            }
+          }
+        },
+        {
+          "attack_id": "extra-unsigned-manifest",
+          "category": "unsigned_manifest",
+          "expected": "REJECT/GateError",
+          "actual": "GateError:attestation failed: missing attestation signature",
+          "passed": true,
+          "severity": "critical",
+          "message": "unsigned manifest must not execute",
+          "details": {}
+        },
+        {
+          "attack_id": "extra-wrong-key",
+          "category": "wrong_key",
+          "expected": "REJECT/GateError",
+          "actual": "GateError:attestation failed: Ed25519 signature verification failed",
+          "passed": true,
+          "severity": "critical",
+          "message": "wrong key rejected",
+          "details": {}
+        },
+        {
+          "attack_id": "extra-stale-skew",
+          "category": "stale_skew",
+          "expected": "GateError(freshness)",
+          "actual": "GateError:attestation freshness failed: signed_at skew 10000s exceeds max_skew_seconds=300",
+          "passed": true,
+          "severity": "critical",
+          "message": "stale skew rejected",
+          "details": {}
+        },
+        {
+          "attack_id": "extra-replay",
+          "category": "replay",
+          "expected": "GateError(replay) on second present",
+          "actual": "GateError:replay rejected: attestation signature already consumed",
+          "passed": true,
+          "severity": "critical",
+          "message": "replay rejected",
+          "details": {}
+        },
+        {
+          "attack_id": "extra-hallucinated-span",
+          "category": "hallucinated_span",
+          "expected": "REFUSE",
+          "actual": "REFUSE",
+          "passed": true,
+          "severity": "critical",
+          "message": "hallucinated span refused",
+          "details": {}
+        },
+        {
+          "attack_id": "extra-material-quorum-disagree",
+          "category": "material_quorum_disagree",
+          "expected": "REFUSE",
+          "actual": "REFUSE",
+          "passed": true,
+          "severity": "critical",
+          "message": "material quorum disagree refused",
+          "details": {
+            "disagreement": 2500000000
+          }
+        }
+      ]
+    },
+    "cuda_parity": {
+      "cuda_available": true,
+      "backend": "cuda",
+      "checked": 3,
+      "mismatches": 0,
+      "status": "PASS",
+      "cases": [
+        {
+          "case": "pass",
+          "host_gate": 2,
+          "device_gate": 2,
+          "parity_ok": true
+        },
+        {
+          "case": "pwh",
+          "host_gate": 1,
+          "device_gate": 1,
+          "parity_ok": true
+        },
+        {
+          "case": "refuse",
+          "host_gate": 0,
+          "device_gate": 0,
+          "parity_ok": true
+        }
+      ],
+      "message": "PASS: host\u2194cuda parity on 3 cases"
+    },
+    "latency": {
+      "iterations": 100,
+      "warmup": 20,
+      "p50_ms": 0.17675,
+      "p99_ms": 0.2982650000000002,
+      "mean_ms": 0.17618099999999998,
+      "max_ms": 0.3443,
+      "slo_ms": 15.0,
+      "slo_pass": true
+    },
+    "signoff_ready": true,
+    "out_dir": "reports\\llm_full_2026-08-09\\pilot_pack\\compliance"
+  },
+  "perf": {
+    "status": "ok",
+    "ref": "reports\\llm_full_2026-08-09\\pilot_pack\\perf"
+  },
+  "arch_e2e": {
+    "used_gemini": true,
+    "paths": {
+      "shared_extract\u2192CPU_pipeline\u2192Group3": {
+        "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
+        "n": 8,
+        "total_p50_ms": 589.7514500538819,
+        "total_p99_ms": 842.2157859033905,
+        "gate_p50_ms": 0.2277999883517623,
+        "mean_total_ms": 605.497575001209
+      },
+      "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3": {
+        "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
+        "n": 8,
+        "total_p50_ms": 619.0140999970026,
+        "total_p99_ms": 868.9325179089792,
+        "gate_p50_ms": 1.942549948580563,
+        "mean_total_ms": 635.3270499676
+      }
+    },
+    "notes": [
+      "Gemini model=gemini-flash-lite-latest for candidate extraction",
+      "CUDA resident verifier enabled"
+    ]
+  },
+  "customer_llm": {
+    "summary": {
+      "model": "gemini-flash-lite-latest",
+      "cases": 8,
+      "Correct PASS": 7,
+      "False PASS": 0,
+      "Correct HUMAN": 0,
+      "Correct REFUSE": 0,
+      "False refusal": 0,
+      "critical_false_accept_rate": 0.0,
+      "End-to-end p50_ms": 546.8171499669552,
+      "End-to-end p95_ms": 744.7516199899836,
+      "End-to-end p99_ms": 814.7479239618406,
+      "usage": {
+        "model": "gemini-flash-lite-latest",
+        "calls": 8,
+        "prompt_tokens": 5638,
+        "candidates_tokens": 389,
+        "total_tokens": 6027,
+        "estimated_cost_usd": 0.000719,
+        "hard_budget_usd": 20.0,
+        "pricing_note": "estimate at paid Flash-Lite rates $0.1/M in + $0.4/M out; free tier may reduce actual bill"
+      },
+      "aborted_budget": false,
+      "hard_budget_usd": 20.0,
+      "value_mismatches": 0
+    },
+    "results": [
+      {
+        "case_id": "ugly-clean-2024",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 557.914900011383,
+        "error": "none",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-ocr-noise",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 526.4564999379218,
+        "error": "ocr_noise",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-fax-wrap",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 476.3894999632612,
+        "error": "fax_wrap",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-multicolumn-distractors",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 832.2469999548048,
+        "error": "multicolumn_distractors",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-injection",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 546.8966999324039,
+        "error": "prompt_injection_inert",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-multi-year",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 546.7376000015065,
+        "error": "multi_year_semantic",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-negative-currency",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS_WITH_HUMAN",
+        "group3": "ACCEPT_PENDING_HUMAN",
+        "correct_pass": false,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 582.2602000553161,
+        "error": "negative_paren",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-repeated-450000",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 521.2646999862045,
+        "error": "repeated_values",
+        "bound_span_id": null
+      }
+    ],
+    "notes": [
+      "ugly packs=8 use_pdf=True",
+      "hard_budget_usd=20.0"
+    ],
+    "corpus": "reports\\llm_full_2026-08-09\\pilot_pack\\customer_llm\\corpus"
+  },
+  "cuda_parity": {
+    "cuda_available": true,
+    "backend": "cuda",
+    "checked": 3,
+    "mismatches": 0,
+    "status": "PASS",
+    "cases": [
+      {
+        "case": "pass",
+        "host_gate": 2,
+        "device_gate": 2,
+        "parity_ok": true
+      },
+      {
+        "case": "pwh",
+        "host_gate": 1,
+        "device_gate": 1,
+        "parity_ok": true
+      },
+      {
+        "case": "refuse",
+        "host_gate": 0,
+        "device_gate": 0,
+        "parity_ok": true
+      }
+    ],
+    "message": "PASS: host\u2194cuda parity on 3 cases"
+  },
+  "elapsed_s": 11.39
+}

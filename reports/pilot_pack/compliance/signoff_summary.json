@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-09T07:30:08.486458+00:00",
+  "generated_at_utc": "2026-08-09T18:34:00.747983+00:00",
   "red_team_passed": true,
   "counts": {
     "pass": 9,
@@ -39,7 +39,7 @@
       "id": "latency_slo",
       "title": "Host gate latency SLO (p99 \u2264 15.0 ms)",
       "status": "PASS",
-      "evidence": "p50=0.127ms p99=0.225ms",
+      "evidence": "p50=0.177ms p99=0.298ms",
       "command": "paramgate-gate latency --iterations 500"
     },
     {
@@ -109,10 +109,10 @@
   "latency": {
     "iterations": 100,
     "warmup": 20,
-    "p50_ms": 0.1274,
-    "p99_ms": 0.22520400000000027,
-    "mean_ms": 0.138005,
-    "max_ms": 0.2751,
+    "p50_ms": 0.17675,
+    "p99_ms": 0.2982650000000002,
+    "mean_ms": 0.17618099999999998,
+    "max_ms": 0.3443,
     "slo_ms": 15.0,
     "slo_pass": true
   },

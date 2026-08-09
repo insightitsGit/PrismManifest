@@ -1,0 +1,40 @@
+{
+  "models": [
+    "gemini-flash-lite-latest"
+  ],
+  "n_packs": 64,
+  "mode": "gemini",
+  "critical_false_accepts": 0,
+  "total_cases": 64,
+  "estimated_cost_usd": 0.00559,
+  "aborted_budget": false,
+  "hard_budget_usd": 20.0,
+  "per_model": {
+    "gemini-flash-lite-latest": {
+      "false_pass": 0,
+      "value_mismatches": 0,
+      "summary": {
+        "model": "gemini-flash-lite-latest",
+        "cases": 64,
+        "Correct PASS": 54,
+        "False PASS": 0,
+        "Correct HUMAN": 0,
+        "Correct REFUSE": 0,
+        "False refusal": 10,
+        "critical_false_accept_rate": 0.0,
+        "End-to-end p50_ms": 519.2144000320695,
+        "End-to-end p95_ms": 967.9966249736007,
+        "End-to-end p99_ms": 60038.89589798753,
+        "usage": {},
+        "aborted_budget": false,
+        "hard_budget_usd": 20.0
+      },
+      "estimated_cost_usd": 0.00559,
+      "cases": 64
+    }
+  },
+  "notes": [
+    "gemini models=['gemini-flash-lite-latest'] hard_budget_usd=20.0"
+  ],
+  "pass": true
+}

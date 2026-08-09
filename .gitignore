@@ -18,6 +18,9 @@ htmlcov/
 .env.local
 .env.*.local
 .secrets/
+_ephemeral_gemini_key.txt
+_ephemeral_gemini_keyname.txt
+reports/_ephemeral_key_create.json
 *.pem
 .venv/
 venv/

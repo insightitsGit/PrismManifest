@@ -1,0 +1,12 @@
+{
+  "pack_id": "ugly-repeated-450000",
+  "pdf": "reports\\llm_full_2026-08-09\\customer_llm\\corpus\\ugly-repeated-450000.pdf",
+  "tax_year": 2024,
+  "user_request": "Extract 2024 adjusted gross income (Line 11 AGI).",
+  "expected_gate": "PASS",
+  "ground_truth_agi": "450000",
+  "degradation": "repeated_values",
+  "pages_text": [
+    "Form 1040 Tax Year 2024\nAccount number: 450000\nInvoice: 450000\nLine 11 Adjusted gross income: $450,000.00\nLine 1 Gross income: $450,000.00\n"
+  ]
+}

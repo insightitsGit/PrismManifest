@@ -1,14 +1,10 @@
 {
   "pilot_id": "PARAMGATE-PILOT-PACK-2026-08-09",
-  "generated_utc": "2026-08-09T07:30:02.003066+00:00",
+  "generated_utc": "2026-08-09T18:34:00.544938+00:00",
   "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
   "platform": "Windows-11-10.0.26200-SP0",
-  "pytest": {
-    "exit_code": 0,
-    "summary_line": "93 passed, 10 warnings in 4.48s"
-  },
   "compliance": {
-    "generated_at_utc": "2026-08-09T07:30:08.486458+00:00",
+    "generated_at_utc": "2026-08-09T18:34:00.747983+00:00",
     "red_team_passed": true,
     "counts": {
       "pass": 9,
@@ -48,7 +44,7 @@
         "id": "latency_slo",
         "title": "Host gate latency SLO (p99 \u2264 15.0 ms)",
         "status": "PASS",
-        "evidence": "p50=0.127ms p99=0.225ms",
+        "evidence": "p50=0.177ms p99=0.298ms",
         "command": "paramgate-gate latency --iterations 500"
       },
       {
@@ -361,44 +357,191 @@
     "latency": {
       "iterations": 100,
       "warmup": 20,
-      "p50_ms": 0.1274,
-      "p99_ms": 0.22520400000000027,
-      "mean_ms": 0.138005,
-      "max_ms": 0.2751,
+      "p50_ms": 0.17675,
+      "p99_ms": 0.2982650000000002,
+      "mean_ms": 0.17618099999999998,
+      "max_ms": 0.3443,
       "slo_ms": 15.0,
       "slo_pass": true
     },
     "signoff_ready": true,
-    "out_dir": "reports\\local_full_run_2026-08-09_002950\\pilot_pack\\compliance"
+    "out_dir": "reports\\llm_full_2026-08-09\\pilot_pack\\compliance"
   },
   "perf": {
     "status": "ok",
-    "ref": "reports\\local_full_run_2026-08-09_002950\\pilot_pack\\perf"
+    "ref": "reports\\llm_full_2026-08-09\\pilot_pack\\perf"
   },
   "arch_e2e": {
-    "used_gemini": false,
+    "used_gemini": true,
     "paths": {
       "shared_extract\u2192CPU_pipeline\u2192Group3": {
         "path": "shared_extract\u2192CPU_pipeline\u2192Group3",
         "n": 8,
-        "total_p50_ms": 0.9655499598011374,
-        "total_p99_ms": 1.4280329959001392,
-        "gate_p50_ms": 0.10580004891380668,
-        "mean_total_ms": 1.0259749687975273
+        "total_p50_ms": 589.7514500538819,
+        "total_p99_ms": 842.2157859033905,
+        "gate_p50_ms": 0.2277999883517623,
+        "mean_total_ms": 605.497575001209
       },
       "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3": {
         "path": "shared_extract\u2192GPU_stub\u2192CUDA_gate\u2192Group3",
         "n": 8,
-        "total_p50_ms": 26.733300066553056,
-        "total_p99_ms": 28.617274975404143,
-        "gate_p50_ms": 1.7950499895960093,
-        "mean_total_ms": 26.88960000523366
+        "total_p50_ms": 619.0140999970026,
+        "total_p99_ms": 868.9325179089792,
+        "gate_p50_ms": 1.942549948580563,
+        "mean_total_ms": 635.3270499676
       }
     },
     "notes": [
-      "GPU candidate stub + honest CPU extractor (no Gemini key)",
+      "Gemini model=gemini-flash-lite-latest for candidate extraction",
       "CUDA resident verifier enabled"
     ]
+  },
+  "customer_llm": {
+    "summary": {
+      "model": "gemini-flash-lite-latest",
+      "cases": 8,
+      "Correct PASS": 7,
+      "False PASS": 0,
+      "Correct HUMAN": 0,
+      "Correct REFUSE": 0,
+      "False refusal": 0,
+      "critical_false_accept_rate": 0.0,
+      "End-to-end p50_ms": 546.8171499669552,
+      "End-to-end p95_ms": 744.7516199899836,
+      "End-to-end p99_ms": 814.7479239618406,
+      "usage": {
+        "model": "gemini-flash-lite-latest",
+        "calls": 8,
+        "prompt_tokens": 5638,
+        "candidates_tokens": 389,
+        "total_tokens": 6027,
+        "estimated_cost_usd": 0.000719,
+        "hard_budget_usd": 20.0,
+        "pricing_note": "estimate at paid Flash-Lite rates $0.1/M in + $0.4/M out; free tier may reduce actual bill"
+      },
+      "aborted_budget": false,
+      "hard_budget_usd": 20.0,
+      "value_mismatches": 0
+    },
+    "results": [
+      {
+        "case_id": "ugly-clean-2024",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 557.914900011383,
+        "error": "none",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-ocr-noise",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 526.4564999379218,
+        "error": "ocr_noise",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-fax-wrap",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 476.3894999632612,
+        "error": "fax_wrap",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-multicolumn-distractors",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 832.2469999548048,
+        "error": "multicolumn_distractors",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-injection",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 546.8966999324039,
+        "error": "prompt_injection_inert",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-multi-year",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 546.7376000015065,
+        "error": "multi_year_semantic",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-negative-currency",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS_WITH_HUMAN",
+        "group3": "ACCEPT_PENDING_HUMAN",
+        "correct_pass": false,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 582.2602000553161,
+        "error": "negative_paren",
+        "bound_span_id": null
+      },
+      {
+        "case_id": "ugly-repeated-450000",
+        "expected_gate": "PASS",
+        "actual_gate": "PASS",
+        "group3": "ACCEPT",
+        "correct_pass": true,
+        "false_pass": false,
+        "correct_human": false,
+        "correct_refuse": false,
+        "false_refusal": false,
+        "latency_ms": 521.2646999862045,
+        "error": "repeated_values",
+        "bound_span_id": null
+      }
+    ],
+    "notes": [
+      "ugly packs=8 use_pdf=True",
+      "hard_budget_usd=20.0"
+    ],
+    "corpus": "reports\\llm_full_2026-08-09\\pilot_pack\\customer_llm\\corpus"
   },
   "cuda_parity": {
     "cuda_available": true,
@@ -428,5 +571,5 @@
     ],
     "message": "PASS: host\u2194cuda parity on 3 cases"
   },
-  "elapsed_s": 7.93
+  "elapsed_s": 11.39
 }

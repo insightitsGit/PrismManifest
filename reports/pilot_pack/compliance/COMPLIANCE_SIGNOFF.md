@@ -1,6 +1,6 @@
 # ParamGate Compliance Sign-off
 
-Generated (UTC): `2026-08-09T07:30:08.486458+00:00`
+Generated (UTC): `2026-08-09T18:34:00.747983+00:00`
 
 **Sign-off ready:** `YES` (FAIL must be 0; SKIP is env-bound, not a fake PASS)
 
@@ -12,7 +12,7 @@ Counts: PASS=9 FAIL=0 SKIP=1
 | Freshness (stale skew rejected) | **PASS** | GateError:attestation freshness failed: signed_at skew 10000s exceeds max_skew_seconds=300 |
 | Replay (second present rejected) | **PASS** | GateError:replay rejected: attestation signature already consumed |
 | Planted false-accept rate FA=0 | **PASS** | red_team FA=0/11; bench FA=0/11 |
-| Host gate latency SLO (p99 ≤ 15.0 ms) | **PASS** | p50=0.127ms p99=0.225ms |
+| Host gate latency SLO (p99 ≤ 15.0 ms) | **PASS** | p50=0.177ms p99=0.298ms |
 | C++ gate binary present (paramgate_gate_enforce) | **PASS** | C:\code\CudaDesign\cpp\gate\build\Release\paramgate_gate_enforce.exe |
 | Azure Key Vault configured | **SKIP** | Azure Key Vault not configured (set PARAMGATE_AZURE_KEY_ID / PARAMGATE_KMS_MODE=azure) |
 | CUDA host↔device parity (real GPU) | **PASS** | PASS: host↔cuda parity on 3 cases |

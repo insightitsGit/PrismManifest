@@ -1,6 +1,6 @@
 {
   "pack_id": "ugly-multi-year-x37",
-  "pdf": "reports\\prod_gaps_2026-08-09\\llm_multimodel\\corpus\\ugly-multi-year-x37.pdf",
+  "pdf": "reports\\llm_full_2026-08-09\\llm_multimodel\\corpus\\ugly-multi-year-x37.pdf",
   "tax_year": 2026,
   "expected_gate": "PASS",
   "ground_truth_agi": "450000"

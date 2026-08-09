@@ -1,0 +1,259 @@
+{
+  "campaign": "PARAMGATE-PERF-NEXT-2026-08-09",
+  "baseline_ref": "PARAMGATE-GPU-BASELINE-2026-08-09",
+  "cuda_stages": {
+    "status": "PASS",
+    "fields": 1,
+    "cold_verify_gate_device": {
+      "n": 25,
+      "p50_ms": 1.2669999850913882,
+      "p95_ms": 1.7820000182837246,
+      "p99_ms": 1.845895992591977,
+      "mean_ms": 1.2999679986387491
+    },
+    "warm_resident_stages_mean_ms": {
+      "h2d_ms": 0.70857600774616,
+      "kernel_ms": 0.3440025597810745,
+      "d2h_ms": 0.21890398114919662,
+      "package_ms": 0.021439995616674423,
+      "total_ms": 1.3448360050097108
+    },
+    "warm_resident_stages_p50_ms": {
+      "h2d_ms": 0.6777000380679965,
+      "kernel_ms": 0.3503679931163788,
+      "d2h_ms": 0.1553999027237296,
+      "package_ms": 0.018900027498602867,
+      "total_ms": 1.331400009803474
+    },
+    "warm_resident_total": {
+      "n": 25,
+      "p50_ms": 1.331400009803474,
+      "p95_ms": 1.6935000428929923,
+      "p99_ms": 1.7920400155708192,
+      "mean_ms": 1.3448360050097108
+    },
+    "parity_warm_vs_host": true,
+    "resident_info": {
+      "max_fields": 1024,
+      "max_evidence": 4096,
+      "evidence_loaded": true,
+      "n_evidence": 64,
+      "gpu_mem_free": 7349469184,
+      "gpu_mem_total": 8546484224
+    },
+    "stage_table_markdown": "| Stage | mean ms | p50 ms |\n|-------|---------|--------|\n| H\u2192D (field upload) | 0.7086 | 0.6777 |\n| kernel (+ GPU sync via event) | 0.3440 | 0.3504 |\n| D\u2192H | 0.2189 | 0.1554 |\n| host package | 0.0214 | 0.0189 |\n| total warm | 1.3448 | 1.3314 |"
+  },
+  "cpp_breakdown": {
+    "status": "PASS",
+    "binary": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+    "python_inprocess_enforce": {
+      "n": 25,
+      "p50_ms": 0.09380001574754715,
+      "p95_ms": 0.10611999314278364,
+      "p99_ms": 0.13781205751001827,
+      "mean_ms": 0.09179199580103159
+    },
+    "cpp_file_write": {
+      "n": 25,
+      "p50_ms": 0.29699993319809437,
+      "p95_ms": 0.3596199676394462,
+      "p99_ms": 0.3739319648593664,
+      "mean_ms": 0.3085319884121418
+    },
+    "cpp_spawn_plus_enforce": {
+      "n": 25,
+      "p50_ms": 11.624900042079389,
+      "p95_ms": 12.504560011439025,
+      "p99_ms": 16.88179999589919,
+      "mean_ms": 11.837372002191842
+    },
+    "cpp_wall_write_plus_spawn": {
+      "n": 25,
+      "p50_ms": 11.959100025705993,
+      "p95_ms": 12.866319972090423,
+      "p99_ms": 17.18420400749891,
+      "mean_ms": 12.146995989605784
+    },
+    "cpp_binary_help_spawn_only": {
+      "n": 25,
+      "p50_ms": 7.784599903970957,
+      "p95_ms": 8.438819996081293,
+      "p99_ms": 8.45504003111273,
+      "mean_ms": 7.862943992950022
+    },
+    "interpretation": "cpp_spawn_plus_enforce includes process create + FlatBuffer load + OpenSSL verify. Compare to cpp_binary_help_spawn_only for lower bound on process overhead. python_inprocess_enforce is the true in-process Group-3 boundary cost."
+  },
+  "cpp_inprocess": {
+    "status": "PASS",
+    "p50_ms": 0.13079994823783636,
+    "p99_ms": 0.1737720426172018,
+    "n": 25,
+    "bridge": {
+      "inprocess_available": true,
+      "inprocess_version": "paramgate_c/0.2.3",
+      "cli_available": true,
+      "cli_path": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+      "dll_candidates": [
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll"
+      ]
+    }
+  },
+  "cuda_graphs": {
+    "status": "PASS",
+    "mode": "stream_fused",
+    "tma_status": "SKIP",
+    "warm_p50_ms": 1.3535000616684556,
+    "graph_p50_ms": 1.3200000394135714,
+    "parity_ok": true,
+    "notes": [
+      "TMA (tensor memory accelerator) requires CUDA C++ kernels \u2014 not in Numba path",
+      "CUDA Graph capture not available through Numba; measured stream-fused async path instead (honest: not Graphs)",
+      "status PASS means stream_fused parity OK; graphs remain SKIP"
+    ],
+    "iterations": 20
+  },
+  "batch": {
+    "status": "PASS",
+    "cuda_resident": [
+      {
+        "batch": 1,
+        "n": 20,
+        "p50_ms": 1.3319500139914453,
+        "p95_ms": 1.8156800302676857,
+        "p99_ms": 1.924815976526588,
+        "mean_ms": 1.3712250045500696,
+        "latency_per_field_ms": 1.3712250045500696,
+        "throughput_fields_per_s": 729.2749159924508,
+        "parity_ok": true
+      },
+      {
+        "batch": 8,
+        "n": 20,
+        "p50_ms": 1.2303999974392354,
+        "p95_ms": 1.5002349857240915,
+        "p99_ms": 1.5585269872099161,
+        "mean_ms": 1.2409550079610199,
+        "latency_per_field_ms": 0.15511937599512748,
+        "throughput_fields_per_s": 6446.647903169824,
+        "parity_ok": true
+      },
+      {
+        "batch": 32,
+        "n": 20,
+        "p50_ms": 1.3135499320924282,
+        "p95_ms": 1.6026950790546834,
+        "p99_ms": 1.626938998233527,
+        "mean_ms": 1.2522400065790862,
+        "latency_per_field_ms": 0.03913250020559644,
+        "throughput_fields_per_s": 25554.20672704647,
+        "parity_ok": true
+      },
+      {
+        "batch": 128,
+        "n": 20,
+        "p50_ms": 1.3724499731324613,
+        "p95_ms": 1.66227996814996,
+        "p99_ms": 1.665015988983214,
+        "mean_ms": 1.372645003721118,
+        "latency_per_field_ms": 0.010723789091571234,
+        "throughput_fields_per_s": 93250.62172156926,
+        "parity_ok": true
+      },
+      {
+        "batch": 512,
+        "n": 20,
+        "p50_ms": 1.3205999857746065,
+        "p95_ms": 1.9560349639505148,
+        "p99_ms": 2.0143269654363394,
+        "mean_ms": 1.4009300037287176,
+        "latency_per_field_ms": 0.0027361914135326515,
+        "throughput_fields_per_s": 365471.5072396622,
+        "parity_ok": true
+      },
+      {
+        "batch": 1024,
+        "n": 20,
+        "p50_ms": 1.4346000389195979,
+        "p95_ms": 1.7661950318142772,
+        "p99_ms": 1.82083900552243,
+        "mean_ms": 1.4255200105253607,
+        "latency_per_field_ms": 0.0013921093852786726,
+        "throughput_fields_per_s": 718334.3568938154,
+        "parity_ok": true
+      }
+    ],
+    "cpu_host": [
+      {
+        "batch": 1,
+        "n": 20,
+        "p50_ms": 0.009400013368576765,
+        "p95_ms": 0.009804964065551758,
+        "p99_ms": 0.009881053119897842,
+        "mean_ms": 0.009440002031624317,
+        "latency_per_field_ms": 0.009440002031624317,
+        "throughput_fields_per_s": 105932.18059169555
+      },
+      {
+        "batch": 8,
+        "n": 20,
+        "p50_ms": 0.04369998350739479,
+        "p95_ms": 0.10659997351467614,
+        "p99_ms": 0.1476399321109056,
+        "mean_ms": 0.06833999650552869,
+        "latency_per_field_ms": 0.008542499563191086,
+        "throughput_fields_per_s": 117061.75605895446
+      },
+      {
+        "batch": 32,
+        "n": 20,
+        "p50_ms": 0.27234997833147645,
+        "p95_ms": 0.2891299896873534,
+        "p99_ms": 0.29110600473359227,
+        "mean_ms": 0.27048999327234924,
+        "latency_per_field_ms": 0.008452812289760914,
+        "throughput_fields_per_s": 118303.82193761987
+      },
+      {
+        "batch": 128,
+        "n": 20,
+        "p50_ms": 1.0072000441141427,
+        "p95_ms": 1.1726799595635384,
+        "p99_ms": 1.1982160655315965,
+        "mean_ms": 0.9879500023089349,
+        "latency_per_field_ms": 0.007718359393038554,
+        "throughput_fields_per_s": 129561.21230917718
+      },
+      {
+        "batch": 512,
+        "n": 20,
+        "p50_ms": 4.423249920364469,
+        "p95_ms": 5.888295010663569,
+        "p99_ms": 5.8958189794793725,
+        "mean_ms": 4.479119996540248,
+        "latency_per_field_ms": 0.008748281243242673,
+        "throughput_fields_per_s": 114308.1677640871
+      },
+      {
+        "batch": 1024,
+        "n": 20,
+        "p50_ms": 10.224749974440783,
+        "p95_ms": 11.556365061551332,
+        "p99_ms": 11.630313005298376,
+        "mean_ms": 10.19678499433212,
+        "latency_per_field_ms": 0.00995779784602746,
+        "throughput_fields_per_s": 100423.81010967576
+      }
+    ],
+    "note": "batch = number of fields verified in one kernel launch (SoA)."
+  },
+  "improvements": [
+    "Moved @cuda.jit kernel to module-level (no per-request redefinition).",
+    "Added ResidentCudaVerifier for warm/persistent GPU buffers.",
+    "Profiled C++ spawn vs Python in-process enforce.",
+    "In-process C++ DLL (paramgate_c) via ctypes.",
+    "Stream-fused CUDA path + Graphs/TMA status (honest SKIP when unavailable)."
+  ]
+}

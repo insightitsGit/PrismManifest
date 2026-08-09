@@ -1,12 +1,12 @@
 # ParamGate Pilot Pack
 
 - **pilot_id**: `PARAMGATE-PILOT-PACK-2026-08-09`
-- **generated**: `2026-08-09T07:30:02.003066+00:00`
-- **elapsed_s**: 7.93
+- **generated**: `2026-08-09T18:34:00.544938+00:00`
+- **elapsed_s**: 11.39
 
 ## Executive status
 
-- Pytest: `93 passed, 10 warnings in 4.48s` (exit 0)
+- Pytest: `n/a` (exit None)
 - CUDA parity: **PASS** (3 checked, 0 mismatches)
 - Compliance sign-off ready: `True`
 
@@ -14,12 +14,15 @@
 
 | Path | n | total p50 ms | gate p50 ms |
 |------|---|-------------:|------------:|
-| shared_extract→CPU_pipeline→Group3 | 8 | 0.966 | 0.106 |
-| shared_extract→GPU_stub→CUDA_gate→Group3 | 8 | 26.733 | 1.795 |
+| shared_extract→CPU_pipeline→Group3 | 8 | 589.751 | 0.228 |
+| shared_extract→GPU_stub→CUDA_gate→Group3 | 8 | 619.014 | 1.943 |
 
 ## Ugly-doc + LLM (Step 6)
 
-- status: `{}` — 
+- **critical false-accept rate**: **0.0000%**
+- cases: 8
+- False PASS: 0
+- estimated API cost: $0.000719
 
 ## Artifacts in this pack
 
