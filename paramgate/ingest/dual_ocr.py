@@ -151,6 +151,7 @@ class DualOcrIngestor:
                 line_item = self._line_item_key(line_no, label)
                 start = offset + m.start("amount")
                 end = offset + m.end("amount")
+                span_year = self._tax_year_at(page_text, m.start("amount"), tax_year)
                 spans.append(
                     EvidenceIndex.make_span(
                         span_id=span_id,
@@ -162,7 +163,7 @@ class DualOcrIngestor:
                         ocr_confidence=0.995,
                         engine=engine,
                         form_type=form_type,
-                        tax_year=tax_year,
+                        tax_year=span_year,
                         line_item=line_item,
                         label_left=label or f"Line {line_no}",
                         label_above=f"Line {line_no}",
@@ -190,6 +191,7 @@ class DualOcrIngestor:
                     canonicalize_number(raw)
                 except ValueError:
                     continue
+                span_year = self._tax_year_at(page_text, m.start("amount"), tax_year)
                 spans.append(
                     EvidenceIndex.make_span(
                         span_id=span_id,
@@ -201,7 +203,7 @@ class DualOcrIngestor:
                         ocr_confidence=0.99,
                         engine=engine,
                         form_type=form_type,
-                        tax_year=tax_year,
+                        tax_year=span_year,
                         line_item=self._label_to_line_item(label),
                         label_left=label,
                         label_above="",
@@ -484,6 +486,24 @@ class DualOcrIngestor:
             index.add(span)
             next_id += 1
         return index
+
+    @staticmethod
+    def _tax_year_at(page_text: str, local_offset: int, default: int) -> int:
+        """Nearest preceding 'Tax Year YYYY' / 'Form 1040 ... YYYY' before this amount."""
+        window = page_text[: max(0, local_offset)]
+        hits = list(
+            re.finditer(
+                r"(?:Tax\s*Year|Form\s*1040[^\n]{0,40}?)(?:\s|:)+?(?P<y>20\d{2})",
+                window,
+                flags=re.IGNORECASE,
+            )
+        )
+        if hits:
+            try:
+                return int(hits[-1].group("y"))
+            except ValueError:
+                return default
+        return default
 
     @staticmethod
     def _is_junk_money_label(label: str) -> bool:

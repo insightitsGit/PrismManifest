@@ -8,13 +8,33 @@ predicates (parity-tested). Real .cu sources live under cuda/kernels/.
 
 from __future__ import annotations
 
+from paramgate.cuda.env_bootstrap import ensure_cuda_home_shim
 from paramgate.cuda.verify_core import GateVerifyInput, GateVerifyOutput, verify_gate_host
+
+# Windows / pip-wheel layout: materialize CUDA_HOME shim before Numba probes NVVM.
+ensure_cuda_home_shim()
 
 _CUDA_AVAILABLE = False
 try:
     from numba import cuda as numba_cuda  # type: ignore
 
-    _CUDA_AVAILABLE = numba_cuda.is_available()
+    _CUDA_AVAILABLE = bool(numba_cuda.is_available())
+    if _CUDA_AVAILABLE:
+        # Compile probe: CC/PTX mismatches (e.g. sm_120 + new NVVM) → treat as unavailable.
+        try:
+            import numpy as _np
+
+            @numba_cuda.jit
+            def _probe(a):
+                i = numba_cuda.grid(1)
+                if i < a.size:
+                    a[i] = a[i]
+
+            _buf = numba_cuda.to_device(_np.zeros(8, dtype=_np.int32))
+            _probe[1, 8](_buf)
+            _buf.copy_to_host()
+        except Exception:  # noqa: BLE001
+            _CUDA_AVAILABLE = False
 except Exception:  # noqa: BLE001
     _CUDA_AVAILABLE = False
 

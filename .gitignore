@@ -13,6 +13,11 @@ htmlcov/
 .audit/
 .escalation/
 .corpus/
+.cuda_home_shim/
+.env
+.env.local
+.env.*.local
+.secrets/
 *.pem
 .venv/
 venv/

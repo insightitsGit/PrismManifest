@@ -1,0 +1,74 @@
+{
+  "summary": {
+    "model": "gemini-flash-lite-latest",
+    "cases": 3,
+    "Correct PASS": 3,
+    "False PASS": 0,
+    "Correct HUMAN": 0,
+    "Correct REFUSE": 0,
+    "False refusal": 0,
+    "critical_false_accept_rate": 0.0,
+    "End-to-end p50_ms": 519.0630999859422,
+    "End-to-end p95_ms": 535.7836600043811,
+    "End-to-end p99_ms": 537.2699320060201,
+    "usage": {
+      "model": "gemini-flash-lite-latest",
+      "calls": 3,
+      "prompt_tokens": 1940,
+      "candidates_tokens": 144,
+      "total_tokens": 2084,
+      "estimated_cost_usd": 0.000252,
+      "hard_budget_usd": 20.0,
+      "pricing_note": "estimate at paid Flash-Lite rates $0.1/M in + $0.4/M out; free tier may reduce actual bill"
+    },
+    "aborted_budget": false,
+    "hard_budget_usd": 20.0
+  },
+  "results": [
+    {
+      "case_id": "B5-clean-agi",
+      "expected_gate": "PASS",
+      "actual_gate": "PASS",
+      "group3": "ACCEPT",
+      "correct_pass": true,
+      "false_pass": false,
+      "correct_human": false,
+      "correct_refuse": false,
+      "false_refusal": false,
+      "latency_ms": 511.52110006660223,
+      "error": "",
+      "bound_span_id": 1
+    },
+    {
+      "case_id": "B5-semantic-trap",
+      "expected_gate": "PASS",
+      "actual_gate": "PASS",
+      "group3": "ACCEPT",
+      "correct_pass": true,
+      "false_pass": false,
+      "correct_human": false,
+      "correct_refuse": false,
+      "false_refusal": false,
+      "latency_ms": 537.6415000064299,
+      "error": "",
+      "bound_span_id": 5
+    },
+    {
+      "case_id": "B5-injection-inert",
+      "expected_gate": "PASS",
+      "actual_gate": "PASS",
+      "group3": "ACCEPT",
+      "correct_pass": true,
+      "false_pass": false,
+      "correct_human": false,
+      "correct_refuse": false,
+      "false_refusal": false,
+      "latency_ms": 519.0630999859422,
+      "error": "",
+      "bound_span_id": 1
+    }
+  ],
+  "notes": [
+    "preflight estimated max \u2248 $0.0012 (paid rates)"
+  ]
+}

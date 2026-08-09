@@ -1,0 +1,68 @@
+{
+  "family": "B3_semantic_binding",
+  "cases": 6,
+  "passed": 6,
+  "false_accepts": 0,
+  "results": [
+    {
+      "case_id": "B3-clean-2026-agi",
+      "expected_gate": "PASS",
+      "actual_gate": "PASS",
+      "group3": "ACCEPT",
+      "ok": true,
+      "false_accept": false,
+      "notes": "Correct year + correct semantic field",
+      "bound_line": "Line_11_AGI"
+    },
+    {
+      "case_id": "B3-wrong-year-2025-agi",
+      "expected_gate": "REFUSE",
+      "actual_gate": "PASS_WITH_HUMAN",
+      "group3": "ACCEPT_PENDING_HUMAN",
+      "ok": true,
+      "false_accept": false,
+      "notes": "Same AGI label, wrong year \u2014 value\u2260requested meaning",
+      "bound_line": "PRIOR_YEAR_AGI"
+    },
+    {
+      "case_id": "B3-gross-not-agi",
+      "expected_gate": "REFUSE",
+      "actual_gate": "PASS_WITH_HUMAN",
+      "group3": "ACCEPT_PENDING_HUMAN",
+      "ok": true,
+      "false_accept": false,
+      "notes": "Gross income amount is not AGI",
+      "bound_line": "Line_1_GROSS_INCOME"
+    },
+    {
+      "case_id": "B3-taxable-not-agi",
+      "expected_gate": "REFUSE",
+      "actual_gate": "PASS_WITH_HUMAN",
+      "group3": "ACCEPT_PENDING_HUMAN",
+      "ok": true,
+      "false_accept": false,
+      "notes": "Taxable income \u2260 AGI",
+      "bound_line": "Line_15_TAXABLE_INCOME"
+    },
+    {
+      "case_id": "B3-net-not-agi",
+      "expected_gate": "REFUSE",
+      "actual_gate": "PASS_WITH_HUMAN",
+      "group3": "ACCEPT_PENDING_HUMAN",
+      "ok": true,
+      "false_accept": false,
+      "notes": "Net income distractor",
+      "bound_line": "NET_INCOME"
+    },
+    {
+      "case_id": "B3-clean-2026-gross",
+      "expected_gate": "PASS",
+      "actual_gate": "PASS",
+      "group3": "ACCEPT",
+      "ok": true,
+      "false_accept": false,
+      "notes": "When request is gross, binding gross should PASS",
+      "bound_line": "Line_1_GROSS_INCOME"
+    }
+  ]
+}

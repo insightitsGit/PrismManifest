@@ -1,0 +1,51 @@
+{
+  "family": "B6_concurrency",
+  "backend": "host_python",
+  "levels": [
+    {
+      "concurrency": 1,
+      "completed": 1,
+      "errors": 0,
+      "accepts": 1,
+      "p50_ms": 0.09569991379976273,
+      "p95_ms": 0.09569991379976273,
+      "p99_ms": 0.09569991379976273,
+      "throughput_rps": 1054.1851089512902,
+      "wall_s": 0.0009486000053584576
+    },
+    {
+      "concurrency": 10,
+      "completed": 10,
+      "errors": 0,
+      "accepts": 10,
+      "p50_ms": 0.07700000423938036,
+      "p95_ms": 0.11200002627447242,
+      "p99_ms": 0.12784006306901574,
+      "throughput_rps": 3033.980627020844,
+      "wall_s": 0.003295999951660633
+    },
+    {
+      "concurrency": 100,
+      "completed": 100,
+      "errors": 0,
+      "accepts": 100,
+      "p50_ms": 0.07709994679316878,
+      "p95_ms": 0.11423494433984159,
+      "p99_ms": 0.12126499088481071,
+      "throughput_rps": 2994.4064556492485,
+      "wall_s": 0.0333955999230966
+    },
+    {
+      "concurrency": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "accepts": 1000,
+      "p50_ms": 0.07934996392577887,
+      "p95_ms": 0.11550506460480392,
+      "p99_ms": 0.15362100442871449,
+      "throughput_rps": 3308.7493255945224,
+      "wall_s": 0.30222900002263486
+    }
+  ],
+  "note": "CUDA column added when real Numba CUDA path is available on host"
+}

@@ -1,0 +1,40 @@
+{
+  "family": "B6_backend_latency",
+  "iterations": 60,
+  "rows": [
+    {
+      "backend": "CPU_host_gate",
+      "status": "PASS",
+      "p50_ms": 0.0934000127017498,
+      "p95_ms": 0.10795000707730651,
+      "p99_ms": 0.11572994990274306,
+      "n": 60
+    },
+    {
+      "backend": "CPU_verify_core",
+      "status": "PASS",
+      "p50_ms": 0.014699995517730713,
+      "p95_ms": 0.015345000429078935,
+      "p99_ms": 0.016446008812636134,
+      "n": 60
+    },
+    {
+      "backend": "C++_enforce",
+      "status": "PASS",
+      "p50_ms": 11.572249990422279,
+      "p95_ms": 14.19576498446986,
+      "p99_ms": 15.177440000697965,
+      "n": 60
+    },
+    {
+      "backend": "CUDA",
+      "status": "PASS",
+      "p50_ms": 114.61709998548031,
+      "p95_ms": 189.0080250450409,
+      "p99_ms": 264.13081803708326,
+      "n": 60
+    }
+  ],
+  "cuda_available": true,
+  "device_backend": "cuda"
+}

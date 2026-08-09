@@ -25,18 +25,19 @@ class FormLayoutAnchorParser:
         for span in index.spans:
             match = self.match_span(span)
             if match is not None:
-                # Write back resolved ontology fields
-                span.form_type = match.anchor.form_type
-                span.tax_year = match.anchor.tax_year
-                span.line_item = match.anchor.line_item
+                # Write back ontology line/form; preserve document-derived tax_year.
+                span.form_type = match.anchor.form_type or span.form_type
+                if not span.tax_year:
+                    span.tax_year = match.anchor.tax_year
+                span.line_item = match.anchor.line_item or span.line_item
                 matches.append(match)
         return matches
 
     def match_span(self, span: EvidenceSpan) -> AnchorMatch | None:
         best: AnchorMatch | None = None
         for anchor in self.catalog.anchors:
-            if span.tax_year and anchor.tax_year and span.tax_year != anchor.tax_year:
-                continue
+            # Catalog years are templates; prefer line/label match over year equality.
+            # When span already has a document tax_year, do not reject on catalog year.
             score = 0.0
             reasons: list[str] = []
             if span.line_item and span.line_item == anchor.line_item:

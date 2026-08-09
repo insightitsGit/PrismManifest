@@ -105,7 +105,7 @@ def run_parity_proof(*, require_cuda: bool = False) -> dict[str, Any]:
     for name, inp in _sample_inputs():
         host = verify_gate_host(inp)
         device = verify_gate_device(inp, backend="cuda")
-        ok = parity_ok(host, device)
+        ok = bool(parity_ok(host, device))
         checked += 1
         if not ok:
             mismatches += 1

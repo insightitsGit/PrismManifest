@@ -133,6 +133,36 @@ def main(argv: list[str] | None = None) -> int:
     proof.add_argument("--latency-iters", type=int, default=200)
     proof.add_argument("--no-pdf", action="store_true", help="Skip PDF-path bench")
 
+    llm_e2e = sub.add_parser(
+        "bench-llm",
+        help="B5: document → Gemini → ParamGate → Group 3 (hard $20 budget abort)",
+    )
+    llm_e2e.add_argument("--out", type=Path, default=Path("reports/llm_e2e"))
+    llm_e2e.add_argument(
+        "--model",
+        default=None,
+        help="Gemini model id (default gemini-2.5-flash-lite)",
+    )
+
+    sem = sub.add_parser("bench-semantic", help="B3: semantic binding (value ≠ meaning)")
+    sem.add_argument("--out", type=Path, default=Path("reports/semantic"))
+
+    conc = sub.add_parser("bench-concurrency", help="B6: concurrent host-gate stress")
+    conc.add_argument("--out", type=Path, default=Path("reports/concurrency"))
+    conc.add_argument(
+        "--max-level",
+        type=int,
+        default=1000,
+        help="Cap concurrency level (default 1000; use 10000 for full matrix)",
+    )
+
+    blat = sub.add_parser(
+        "bench-backends",
+        help="B6: CPU / C++ / CUDA latency comparison table",
+    )
+    blat.add_argument("--out", type=Path, default=Path("reports/backend_latency"))
+    blat.add_argument("--iterations", type=int, default=100)
+
     args = parser.parse_args(argv)
 
     if args.cmd == "gen-keys":
@@ -377,6 +407,45 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"out": str(args.out), "proof": proof_result.to_dict()}, indent=2))
         print(f"wrote {args.out / 'PROOF_REPORT.md'}")
         print(f"wrote {args.out / 'proof.json'}")
+        return 0
+
+    if args.cmd == "bench-llm":
+        from paramgate.llm.gemini import GeminiClient
+        from paramgate.bench.llm_e2e import run_llm_e2e
+
+        client = GeminiClient.from_env(model=args.model)
+        report = run_llm_e2e(client=client, out_dir=args.out)
+        print(json.dumps(report.summary_table(), indent=2))
+        print(f"wrote {args.out / 'LLM_E2E_REPORT.md'}")
+        if report.aborted_budget:
+            return 20
+        # Critical false accepts are never acceptable
+        if report.critical_false_accepts > 0:
+            return 21
+        return 0
+
+    if args.cmd == "bench-semantic":
+        from paramgate.bench.semantic_binding import run_semantic_binding_bench
+
+        summary = run_semantic_binding_bench(out_dir=args.out)
+        print(json.dumps({k: summary[k] for k in ("family", "cases", "passed", "false_accepts")}, indent=2))
+        print(f"wrote {args.out / 'SEMANTIC_BINDING.md'}")
+        return 0 if summary["false_accepts"] == 0 else 22
+
+    if args.cmd == "bench-concurrency":
+        from paramgate.bench.concurrency import run_concurrency_bench
+
+        payload = run_concurrency_bench(out_dir=args.out, max_level=args.max_level)
+        print(json.dumps(payload, indent=2))
+        print(f"wrote {args.out / 'CONCURRENCY.md'}")
+        return 0
+
+    if args.cmd == "bench-backends":
+        from paramgate.bench.backend_latency import run_backend_latency
+
+        payload = run_backend_latency(iterations=args.iterations, out_dir=args.out)
+        print(json.dumps(payload, indent=2))
+        print(f"wrote {args.out / 'BACKEND_LATENCY.md'}")
         return 0
 
     return 1

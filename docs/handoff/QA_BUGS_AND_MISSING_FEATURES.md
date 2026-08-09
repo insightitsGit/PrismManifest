@@ -2,40 +2,32 @@
 
 | Field | Value |
 |-------|-------|
-| **Audience** | Next agent / engineer picking up ParamGate |
-| **Baseline** | **84 passed, 1 skipped** (CUDA GPU absent); C++ **9/9** |
-| **Updated** | 2026-08-09 — full proof pass (see [FULL_PROOF_STATUS_2026-08-08.md](./FULL_PROOF_STATUS_2026-08-08.md)) |
+| **Audience** | Next agent / engineer |
+| **Baseline** | **90 passed, 0 skipped** — see [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md) |
+| **CUDA** | **PASS** (host↔GPU, 3/3) |
+| **Updated** | 2026-08-09 |
 
 ---
 
-## Closed — do not re-open
+## Closed in-tree
 
-All prior BUG-1…5, FEAT-1…7, and the “fully proven” gaps are closed in-tree and exercised:
-
-| Item | Evidence |
-|------|----------|
-| C++ FlatBuffer gate + OpenSSL | Built under `cpp/gate/build/Release/`; pytest unskipped |
-| Azure Key Vault live | Ephemeral proof script succeeded; RG deleted |
-| PDF SLA path | `bench-pdf` / proof report |
-| Latency SLO | p99 ≪ 15 ms |
-| Human review UI | `paramgate-gate review-ui` |
-| Compliance red-team + sign-off | `reports/compliance/` |
-| CUDA policy | Honest SKIP without GPU (never fake PASS) |
+C++ FlatBuffer gate, Azure KV ephemeral proof (RG deleted), PDF synthetic SLA, latency SLO, review UI, compliance pack, semantic B3 FA=0, minimal Gemini LLM E2E (key deleted), real CUDA parity via `.cuda_home_shim`.
 
 ---
 
-## Only remaining (optional / env)
+## Still open (product / env)
 
-1. **GPU machine** — run `paramgate-gate bench --require-cuda` for CUDA PASS (currently SKIP).
-2. **Customer PDF drop** — point corpus at real packs for final customer SLA.
-3. **Long-lived Azure vault** — use AZURE_OPS.md for prod vault (ephemeral vault was torn down to avoid cost).
+1. **Ugly / customer PDF corpus** — not synthetic-only SLA.
+2. **Larger LLM E2E** — recreate short-lived Gemini key; keep $20 hard abort.
+3. **Pilot ops depth** — RBAC/metrics hooks exist; full SSO/SOC2 deferred.
 
 ---
 
 ## Verify
 
 ```powershell
+. .\scripts\setup_cuda_env.ps1   # if needed
+$env:PARAMGATE_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\paramgate_gate_enforce.exe"
 python -m pytest -q
-paramgate-gate proof --out reports/proof
-paramgate-gate compliance --out reports/compliance
+paramgate-gate bench --require-cuda --packages 40
 ```

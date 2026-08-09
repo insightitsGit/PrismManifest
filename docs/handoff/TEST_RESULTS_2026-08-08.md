@@ -1,4 +1,7 @@
-# ParamGate Test Results — Agent Handoff
+# ParamGate Test Results — Agent Handoff (superseded)
+
+> **Superseded:** use [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md)  
+> Current baseline: **90 passed, 0 skipped**, CUDA **PASS**.
 
 | Field | Value |
 |-------|-------|

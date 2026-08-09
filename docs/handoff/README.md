@@ -5,10 +5,12 @@ Markdown handoffs for the next agent or engineer.
 | Document | Purpose |
 |----------|---------|
 | [QA_BUGS_AND_MISSING_FEATURES.md](./QA_BUGS_AND_MISSING_FEATURES.md) | Open bugs, missing features, closed items, verify commands, suggested work order |
-| [TEST_RESULTS_2026-08-08.md](./TEST_RESULTS_2026-08-08.md) | Latest pytest results + what each suite covers (agent handoff) |
+| [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md) | **Latest** pytest: 90 passed / 0 skipped + CUDA PASS (agent handoff) |
+| [TEST_RESULTS_2026-08-08.md](./TEST_RESULTS_2026-08-08.md) | Prior baseline (64 passed / 8 skipped before C++/CUDA) |
 | [PRODUCTION_PROOF_CHECKLIST.md](./PRODUCTION_PROOF_CHECKLIST.md) | Production proof gates, CUDA SKIP≠PASS policy, compliance CLI |
 | [FULL_PROOF_STATUS_2026-08-08.md](./FULL_PROOF_STATUS_2026-08-08.md) | All production-proof gaps covered this session |
 | [BUYER_ROADMAP_STATUS.md](./BUYER_ROADMAP_STATUS.md) | Living scorecard vs C++/GPU/docs/LLM/ops + 6 bench families |
+| [PILOT_DEPLOY.md](./PILOT_DEPLOY.md) | Pilot ops: env, RBAC, idempotency, LLM cost control |
 | [AZURE_OPS.md](./AZURE_OPS.md) | Azure Key Vault keys + CMake/OpenSSL on Azure VM/DevOps |
 
 **Spec authority (do not treat handoff as superseding):**
