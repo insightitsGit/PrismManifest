@@ -1,0 +1,8 @@
+{
+  "package_id": "planted-line_item_shift",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2023,
+  "planted_error": "line_item_shift",
+  "pdf": "planted-line_item_shift.pdf"
+}

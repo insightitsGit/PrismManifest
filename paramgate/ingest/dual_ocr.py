@@ -95,7 +95,14 @@ class DualOcrIngestor:
         )
         return self._merge_consensus(doc_id, engine_a, engine_b, pages)
 
-    def ingest_pdf(self, path: str | Path, *, form_type: str = "", tax_year: int = 0) -> EvidenceIndex:
+    def ingest_pdf(
+        self,
+        path: str | Path,
+        *,
+        form_type: str = "",
+        tax_year: int = 0,
+        engine_b_noise: float = 0.0,
+    ) -> EvidenceIndex:
         """Ingest a real PDF via text layer (+ optional Tesseract second path)."""
         path = Path(path)
         pages = self._extract_pdf_text_pages(path)
@@ -106,6 +113,7 @@ class DualOcrIngestor:
             pages=pages,
             form_type=form_type or "UNKNOWN_FORM",
             tax_year=tax_year or 0,
+            engine_b_noise=engine_b_noise,
         )
 
     def _extract_pdf_text_pages(self, path: Path) -> list[str]:

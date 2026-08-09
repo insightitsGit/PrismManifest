@@ -1,0 +1,8 @@
+{
+  "package_id": "planted-parentheses_neg",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2022,
+  "planted_error": "parentheses_neg",
+  "pdf": "planted-parentheses_neg.pdf"
+}

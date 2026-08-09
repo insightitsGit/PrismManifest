@@ -11,7 +11,7 @@ from paramgate.attestation import KeyRing, sign_manifest, verify_manifest
 from paramgate.audit.escalation import EscalationQueue
 from paramgate.audit.replay import replay_receipt
 from paramgate.audit.store import AuditStore
-from paramgate.bench.runner import run_financepackbench
+from paramgate.bench.runner import run_financepackbench, run_financepackbench_pdf
 from paramgate.binary_codec import decode_manifest, encode_manifest
 from paramgate.gate import GateDecision, enforce_group3_boundary
 from paramgate.schema import ParameterManifest
@@ -42,6 +42,11 @@ def main(argv: list[str] | None = None) -> int:
     bench.add_argument("--json-out", type=Path, default=None)
     bench.add_argument("--no-latency", action="store_true", help="Skip host gate p99 SLO measurement")
     bench.add_argument("--latency-iters", type=int, default=200)
+    bench.add_argument(
+        "--require-cuda",
+        action="store_true",
+        help="Require real GPU host↔cuda parity; exit non-zero with clear SKIP if no CUDA",
+    )
 
     lat = sub.add_parser("latency", help="Measure host gate p99 latency (SLO ≤ 15 ms)")
     lat.add_argument("--iterations", type=int, default=500)
@@ -85,6 +90,48 @@ def main(argv: list[str] | None = None) -> int:
     g4 = sub.add_parser("g4-suite", help="Run FinancePackBench-G4 adversarial suite")
     g4.add_argument("--out", type=Path, default=Path("reports/g4"))
     g4.add_argument("--fuzz", type=int, default=200, help="Number of fuzz mutations")
+
+    compliance = sub.add_parser(
+        "compliance",
+        help="Run security/compliance red-team pack and write COMPLIANCE_SIGNOFF.md",
+    )
+    compliance.add_argument(
+        "--out",
+        type=Path,
+        default=Path("reports/compliance"),
+        help="Output directory for findings + sign-off",
+    )
+
+    review_ui = sub.add_parser(
+        "review-ui",
+        help="Start minimal human review UI for EscalationQueue (stdlib HTTP)",
+    )
+    review_ui.add_argument("--queue", type=Path, required=True, help="Escalation queue directory")
+    review_ui.add_argument("--keys", type=Path, required=True, help="KeyRing directory")
+    review_ui.add_argument(
+        "--bind",
+        default="127.0.0.1:8766",
+        help="host:port (default 127.0.0.1:8766)",
+    )
+
+    bench_pdf = sub.add_parser(
+        "bench-pdf",
+        help="Run FinancePackBench SLA suite on materialized PDF ingest path",
+    )
+    bench_pdf.add_argument("--packages", type=int, default=50)
+    bench_pdf.add_argument("--out", type=Path, default=Path(".corpus/pdf"))
+    bench_pdf.add_argument("--no-planted", action="store_true")
+    bench_pdf.add_argument("--json-out", type=Path, default=None)
+
+    proof = sub.add_parser(
+        "proof",
+        help="Write production proof report (latency + text/PDF bench + CUDA note)",
+    )
+    proof.add_argument("--out", type=Path, default=Path("reports/proof"))
+    proof.add_argument("--text-packages", type=int, default=100)
+    proof.add_argument("--pdf-packages", type=int, default=20)
+    proof.add_argument("--latency-iters", type=int, default=200)
+    proof.add_argument("--no-pdf", action="store_true", help="Skip PDF-path bench")
 
     args = parser.parse_args(argv)
 
@@ -175,13 +222,22 @@ def main(argv: list[str] | None = None) -> int:
             include_planted=not args.no_planted,
             measure_latency=not args.no_latency,
             latency_iterations=args.latency_iters,
+            require_cuda=bool(args.require_cuda),
         )
+        from paramgate.cuda.parity_report import run_parity_proof
+
+        parity_proof = run_parity_proof(require_cuda=bool(args.require_cuda))
         payload = {
             "total_packages": report.total_packages,
             "critical_fields": report.critical_fields,
             "false_accept_rate": report.false_accept_rate,
             "escalation_rate": report.escalation_rate,
             "cuda_parity_rate": report.cuda_parity_rate,
+            "cuda_parity_checked": report.cuda_parity_checked,
+            "cuda_parity_mismatches": report.cuda_parity_mismatches,
+            "cuda_parity_skipped": report.cuda_parity_skipped,
+            "device_backend": report.device_backend,
+            "cuda_parity_proof": parity_proof,
             "planted_false_accepts": report.planted_false_accepts,
             "planted_total": report.planted_total,
             "passes": report.passes,
@@ -196,6 +252,17 @@ def main(argv: list[str] | None = None) -> int:
         print(text)
         if args.json_out:
             args.json_out.write_text(text + "\n", encoding="utf-8")
+        if args.require_cuda:
+            if parity_proof["status"] == "SKIP" or report.cuda_parity_skipped:
+                print(
+                    "SKIP: real CUDA not available — not a pass pretending parity "
+                    "(--require-cuda)",
+                    file=sys.stderr,
+                )
+                return 6
+            if parity_proof["status"] == "FAIL" or report.cuda_parity_mismatches > 0:
+                print("FAIL: host↔cuda parity mismatches", file=sys.stderr)
+                return 7
         return 0 if report.sla_pass() else 3
 
     if args.cmd == "audit-replay":
@@ -239,6 +306,77 @@ def main(argv: list[str] | None = None) -> int:
             return 11
         if summary["executive_summary"]["failed"] or summary["executive_summary"]["errors"]:
             return 12
+        return 0
+
+    if args.cmd == "compliance":
+        from paramgate.compliance.signoff import write_compliance_pack
+
+        summary = write_compliance_pack(args.out)
+        print(
+            json.dumps(
+                {
+                    "out": str(args.out),
+                    "signoff_ready": summary["signoff_ready"],
+                    "counts": summary["counts"],
+                    "red_team_passed": summary["red_team_passed"],
+                    "cuda_parity": summary.get("cuda_parity"),
+                },
+                indent=2,
+            )
+        )
+        print(f"wrote {args.out / 'COMPLIANCE_SIGNOFF.md'}")
+        if not summary["red_team_passed"] or summary["counts"]["fail"] > 0:
+            return 8
+        return 0
+
+    if args.cmd == "review-ui":
+        from paramgate.review_ui import serve_review_ui
+
+        serve_review_ui(args.queue, args.keys, bind=args.bind)
+        return 0
+
+    if args.cmd == "bench-pdf":
+        report = run_financepackbench_pdf(
+            n_packages=args.packages,
+            out_dir=args.out,
+            include_planted=not args.no_planted,
+        )
+        payload = {
+            "total_packages": report.total_packages,
+            "critical_fields": report.critical_fields,
+            "false_accept_rate": report.false_accept_rate,
+            "escalation_rate": report.escalation_rate,
+            "cuda_parity_rate": report.cuda_parity_rate,
+            "planted_false_accepts": report.planted_false_accepts,
+            "planted_total": report.planted_total,
+            "passes": report.passes,
+            "escalations": report.escalations,
+            "refuses": report.refuses,
+            "kind_counts": report.kind_counts,
+            "device_backend": report.device_backend,
+            "sla_pass": report.sla_pass(),
+            "planted_details": report.details,
+            "out": str(args.out),
+        }
+        text = json.dumps(payload, indent=2)
+        print(text)
+        if args.json_out:
+            args.json_out.write_text(text + "\n", encoding="utf-8")
+        return 0 if report.sla_pass() else 3
+
+    if args.cmd == "proof":
+        from paramgate.bench.proof_report import write_proof_report
+
+        proof_result = write_proof_report(
+            args.out,
+            text_packages=args.text_packages,
+            pdf_packages=args.pdf_packages,
+            latency_iterations=args.latency_iters,
+            run_pdf=not args.no_pdf,
+        )
+        print(json.dumps({"out": str(args.out), "proof": proof_result.to_dict()}, indent=2))
+        print(f"wrote {args.out / 'PROOF_REPORT.md'}")
+        print(f"wrote {args.out / 'proof.json'}")
         return 0
 
     return 1

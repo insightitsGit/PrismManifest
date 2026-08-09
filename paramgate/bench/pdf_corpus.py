@@ -16,6 +16,22 @@ def _escape_pdf_text(text: str) -> str:
     return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
+def _pdf_safe_line(text: str) -> str:
+    """
+    Helvetica / PDF literal strings are WinAnsi-ish; normalize symbols that
+    would otherwise be dropped (breaking multi-currency planted attacks).
+    """
+    return (
+        text.replace("€", "EUR ")
+        .replace("£", "GBP ")
+        .replace("—", "-")
+        .replace("–", "-")
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2019", "'")
+    )
+
+
 def pages_to_pdf_bytes(pages: list[str]) -> bytes:
     """Build a minimal multi-page PDF with one text content stream per page."""
     objects: list[bytes] = []
@@ -34,11 +50,12 @@ def pages_to_pdf_bytes(pages: list[str]) -> bytes:
         # PDF text operators: begin text, font, position, show, end
         ops = ["BT", "/F1 10 Tf", "50 750 Td", "12 TL"]
         for i, line in enumerate(lines[:60]):
+            safe = _escape_pdf_text(_pdf_safe_line(line))
             if i == 0:
-                ops.append(f"({_escape_pdf_text(line)}) Tj")
+                ops.append(f"({safe}) Tj")
             else:
                 ops.append("T*")
-                ops.append(f"({_escape_pdf_text(line)}) Tj")
+                ops.append(f"({safe}) Tj")
         ops.append("ET")
         stream = "\n".join(ops).encode("latin-1", errors="replace")
         content = (

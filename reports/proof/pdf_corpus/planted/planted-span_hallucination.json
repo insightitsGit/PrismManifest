@@ -1,0 +1,8 @@
+{
+  "package_id": "planted-span_hallucination",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2022,
+  "planted_error": "span_hallucination",
+  "pdf": "planted-span_hallucination.pdf"
+}

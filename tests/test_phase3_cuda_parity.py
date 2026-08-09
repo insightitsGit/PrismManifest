@@ -1,6 +1,8 @@
 import numpy as np
+import pytest
 
-from paramgate.cuda.device import parity_ok, verify_gate_device
+from paramgate.cuda.device import cuda_available, parity_ok, verify_gate_device
+from paramgate.cuda.parity_report import run_parity_proof
 from paramgate.cuda.verify_core import (
     GateCode,
     GateVerifyInput,
@@ -61,3 +63,28 @@ def test_cuda_sim_parity():
         host = verify_gate_host(inp)
         device = verify_gate_device(inp, backend="cuda_sim")
         assert parity_ok(host, device)
+
+
+def test_cuda_real_parity_or_explicit_skip():
+    """
+    Real GPU parity proof: assert host↔backend=cuda when CUDA is available.
+    Otherwise pytest.skip — never a silent pass pretending parity.
+    """
+    if not cuda_available():
+        proof = run_parity_proof()
+        assert proof["status"] == "SKIP"
+        assert proof["cuda_available"] is False
+        pytest.skip("real CUDA not available (NOT a pass pretending parity)")
+
+    for case in ("pass", "pwh", "refuse"):
+        inp = _sample_input(case)
+        host = verify_gate_host(inp)
+        device = verify_gate_device(inp, backend="cuda")
+        assert parity_ok(host, device), f"host↔cuda mismatch on case={case}"
+
+    proof = run_parity_proof()
+    assert proof["cuda_available"] is True
+    assert proof["backend"] == "cuda"
+    assert proof["checked"] >= 3
+    assert proof["mismatches"] == 0
+    assert proof["status"] == "PASS"

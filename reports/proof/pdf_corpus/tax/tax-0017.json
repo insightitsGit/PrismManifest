@@ -1,0 +1,10 @@
+{
+  "package_id": "tax-0017",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2023,
+  "doc_id": "tax_pack_2023_17.txt",
+  "expected_agi": "$306,829.00",
+  "expected_gross": "$326,829.00",
+  "pdf": "tax-0017.pdf"
+}

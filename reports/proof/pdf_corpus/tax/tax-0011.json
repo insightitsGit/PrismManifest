@@ -1,0 +1,10 @@
+{
+  "package_id": "tax-0011",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2025,
+  "doc_id": "tax_pack_2025_11.txt",
+  "expected_agi": "$379,457.00",
+  "expected_gross": "$399,457.00",
+  "pdf": "tax-0011.pdf"
+}

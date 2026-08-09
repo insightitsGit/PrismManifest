@@ -1,0 +1,8 @@
+{
+  "package_id": "planted-multi_currency",
+  "kind": "brokerage",
+  "form_type": "BROKERAGE_STATEMENT",
+  "tax_year": 2023,
+  "planted_error": "multi_currency",
+  "pdf": "planted-multi_currency.pdf"
+}

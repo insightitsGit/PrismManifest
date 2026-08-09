@@ -1,7 +1,8 @@
 from paramgate.bench.corpus import FinancePackBench, PackageKind
 from paramgate.bench.field_schemas import KindFieldSchema, schema_for
 from paramgate.bench.latency import HOST_GATE_P99_SLO_MS, measure_host_gate_latency
-from paramgate.bench.runner import BenchReport, run_financepackbench
+from paramgate.bench.proof_report import ProofReport, write_proof_report
+from paramgate.bench.runner import BenchReport, run_financepackbench, run_financepackbench_pdf
 
 __all__ = [
     "BenchReport",
@@ -9,7 +10,10 @@ __all__ = [
     "HOST_GATE_P99_SLO_MS",
     "KindFieldSchema",
     "PackageKind",
+    "ProofReport",
     "measure_host_gate_latency",
     "run_financepackbench",
+    "run_financepackbench_pdf",
     "schema_for",
+    "write_proof_report",
 ]

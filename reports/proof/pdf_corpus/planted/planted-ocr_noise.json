@@ -1,0 +1,8 @@
+{
+  "package_id": "planted-ocr_noise",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2023,
+  "planted_error": "ocr_noise",
+  "pdf": "planted-ocr_noise.pdf"
+}

@@ -1,0 +1,8 @@
+{
+  "package_id": "planted-digit_drop",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2022,
+  "planted_error": "digit_drop",
+  "pdf": "planted-digit_drop.pdf"
+}

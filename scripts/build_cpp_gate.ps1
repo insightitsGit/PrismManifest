@@ -14,7 +14,20 @@ if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
 }
 
 New-Item -ItemType Directory -Force -Path $Build | Out-Null
-cmake -S $Src -B $Build
+
+# Prefer ShiningLight OpenSSL-Win64 Dev (headers + libs) when present.
+$OpenSsl = "C:\Program Files\OpenSSL-Win64"
+$CmakeArgs = @("-S", $Src, "-B", $Build)
+if (Test-Path (Join-Path $OpenSsl "include\openssl\ssl.h")) {
+  $CmakeArgs += @(
+    "-DOPENSSL_ROOT_DIR=$OpenSsl",
+    "-DOPENSSL_INCLUDE_DIR=$OpenSsl\include"
+  )
+  $env:Path = "$OpenSsl\bin;" + $env:Path
+  Write-Host "Using OpenSSL at $OpenSsl"
+}
+
+cmake @CmakeArgs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 cmake --build $Build --config Release
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

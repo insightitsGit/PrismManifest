@@ -1,0 +1,8 @@
+{
+  "package_id": "planted-distractor",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2025,
+  "planted_error": "distractor",
+  "pdf": "planted-distractor.pdf"
+}

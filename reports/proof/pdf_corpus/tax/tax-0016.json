@@ -1,0 +1,10 @@
+{
+  "package_id": "tax-0016",
+  "kind": "tax",
+  "form_type": "IRS_FORM_1040",
+  "tax_year": 2022,
+  "doc_id": "tax_pack_2022_16.txt",
+  "expected_agi": "$406,634.00",
+  "expected_gross": "$426,634.00",
+  "pdf": "tax-0016.pdf"
+}

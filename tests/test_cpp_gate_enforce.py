@@ -129,8 +129,16 @@ def test_cpp_canonicalize_matches_python(raw):
     exe = _find_canonicalize_binary()
     assert exe is not None
     py = to_micro_units(raw)
-    proc = subprocess.run([str(exe), raw], capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        [str(exe), raw],
+        capture_output=True,
+        text=True,
+        check=False,
+        encoding="utf-8",
+        errors="replace",
+    )
     assert proc.returncode == 0, proc.stderr
-    # CLI prints micro-units
-    out = proc.stdout.strip().split()[-1]
-    assert int(out) == py
+    # CLI prints: <micro-units>\n<format_fixed>
+    lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+    assert lines, proc.stdout
+    assert int(lines[0]) == py
