@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Bug fixes
+- **Tesseract confidence fold**: stop ``min(layout, tesseract)`` on agreeing micros (PIL synthetic renders ~0.77 were demoting clean digital docs). Tesseract is **off by default** on text packages (`PRISMMANIFEST_TESSERACT_ON_TEXT=1` / `use_tesseract=True` opt-in); when enabled it corroborates values only and preserves layout confidence so gate outcomes match with/without pytesseract.
+
 ## 0.3.3 — 2026-08-09
 
 ### Bug fixes

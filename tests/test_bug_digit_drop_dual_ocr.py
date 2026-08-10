@@ -114,75 +114,80 @@ def test_unlabeled_engine_b_still_consenses_unique_micro():
     assert agi[0].ocr_confidence >= 0.98
 
 
-def test_tesseract_fold_keeps_layout_line_items(monkeypatch):
-    """Tesseract must fold confidence into layout keys, not replace them."""
-    from prismmanifest.attestation import KeyRing
+def _fake_tess_spans(doc_id, pages, form_type, tax_year, *, conf: float):
     from prismmanifest.ingest.evidence import EvidenceIndex
+
+    return [
+        EvidenceIndex.make_span(
+            span_id=99,
+            doc_id=doc_id,
+            page=1,
+            char_start=0,
+            char_end=11,
+            raw_text="$450,000.00",
+            ocr_confidence=conf,
+            engine="tesseract_ocr",
+            form_type=form_type,
+            tax_year=tax_year,
+            line_item="",
+            label_left="",
+        ),
+        EvidenceIndex.make_span(
+            span_id=100,
+            doc_id=doc_id,
+            page=1,
+            char_start=0,
+            char_end=11,
+            raw_text="$470,000.00",
+            ocr_confidence=conf,
+            engine="tesseract_ocr",
+            form_type=form_type,
+            tax_year=tax_year,
+            line_item="",
+            label_left="",
+        ),
+        EvidenceIndex.make_span(
+            span_id=101,
+            doc_id=doc_id,
+            page=1,
+            char_start=0,
+            char_end=10,
+            raw_text="$45,000.00",
+            ocr_confidence=conf,
+            engine="tesseract_ocr",
+            form_type=form_type,
+            tax_year=tax_year,
+            line_item="",
+            label_left="",
+        ),
+    ]
+
+
+def test_tesseract_corroboration_does_not_min_confidence(monkeypatch):
+    """Agreeing Tesseract must not drag layout conf below the OCR floor (PIL render trap)."""
+    from prismmanifest.attestation import KeyRing
     from prismmanifest.schema import GateStatus
     from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
     from prismmanifest.verification.pipeline import PrismManifestPipeline
 
-    ingestor = DualOcrIngestor()
-
-    def fake_tesseract(doc_id, pages, form_type, tax_year):
-        # Unlabeled high-confidence tokens — pre-fix path that demoted clean docs.
-        return [
-            EvidenceIndex.make_span(
-                span_id=99,
-                doc_id=doc_id,
-                page=1,
-                char_start=0,
-                char_end=11,
-                raw_text="$450,000.00",
-                ocr_confidence=0.99,
-                engine="tesseract_ocr",
-                form_type=form_type,
-                tax_year=tax_year,
-                line_item="",
-                label_left="",
-            ),
-            EvidenceIndex.make_span(
-                span_id=100,
-                doc_id=doc_id,
-                page=1,
-                char_start=0,
-                char_end=11,
-                raw_text="$470,000.00",
-                ocr_confidence=0.99,
-                engine="tesseract_ocr",
-                form_type=form_type,
-                tax_year=tax_year,
-                line_item="",
-                label_left="",
-            ),
-            EvidenceIndex.make_span(
-                span_id=101,
-                doc_id=doc_id,
-                page=1,
-                char_start=0,
-                char_end=10,
-                raw_text="$45,000.00",
-                ocr_confidence=0.99,
-                engine="tesseract_ocr",
-                form_type=form_type,
-                tax_year=tax_year,
-                line_item="",
-                label_left="",
-            ),
-        ]
-
-    monkeypatch.setattr(ingestor, "_try_tesseract", fake_tesseract)
+    ingestor = DualOcrIngestor(use_tesseract=True)
+    monkeypatch.setattr(
+        ingestor,
+        "_try_tesseract",
+        lambda doc_id, pages, form_type, tax_year: _fake_tess_spans(
+            doc_id, pages, form_type, tax_year, conf=0.77
+        ),
+    )
     index = ingestor.ingest_text_package(
         doc_id="d", pages=[SAMPLE], form_type="IRS_FORM_1040", tax_year=2024
     )
     agi = [s for s in index.spans if s.line_item == "Line_11_AGI"]
     assert agi
     assert agi[0].dual_ocr_consensus is True
-    assert agi[0].line_item == "Line_11_AGI"
     assert agi[0].ocr_confidence >= 0.98
+    # Merge always labels engine dual_ocr_merged; corroboration must not min()-drag conf.
 
-    keyring = KeyRing.generate()
-    result = PrismManifestPipeline(keyring).run_on_evidence(
+    result = PrismManifestPipeline(KeyRing.generate()).run_on_evidence(
         evidence=index,
         extraction=SpanPointerExtraction(
             fields={
@@ -195,3 +200,47 @@ def test_tesseract_fold_keeps_layout_line_items(monkeypatch):
         ),
     )
     assert result.gate is GateStatus.PASS
+
+
+def test_gate_outcome_identical_with_and_without_tesseract(monkeypatch):
+    """Determinism bar: optional pytesseract must not change gate status on clean text."""
+    from prismmanifest.attestation import KeyRing
+    from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
+    from prismmanifest.verification.pipeline import PrismManifestPipeline
+
+    def _run(ingestor: DualOcrIngestor):
+        index = ingestor.ingest_text_package(
+            doc_id="d", pages=[SAMPLE], form_type="IRS_FORM_1040", tax_year=2024
+        )
+        agi = next(s for s in index.spans if s.line_item == "Line_11_AGI")
+        result = PrismManifestPipeline(KeyRing.generate()).run_on_evidence(
+            evidence=index,
+            extraction=SpanPointerExtraction(
+                fields={
+                    "agi_usd": SpanPointer(
+                        span_id=agi.span_id,
+                        expected_anchor="IRS_FORM_1040|2024|Line_11_AGI",
+                        expected_tax_year=2024,
+                    )
+                }
+            ),
+        )
+        return result.gate, agi.dual_ocr_consensus, agi.ocr_confidence >= 0.98
+
+    without = DualOcrIngestor(use_tesseract=False)
+    monkeypatch.setattr(without, "_try_tesseract", lambda *a, **k: (_ for _ in ()).throw(AssertionError("tess must not run")))
+    gate_a, cons_a, floor_a = _run(without)
+
+    with_tess = DualOcrIngestor(use_tesseract=True)
+    monkeypatch.setattr(
+        with_tess,
+        "_try_tesseract",
+        lambda doc_id, pages, form_type, tax_year: _fake_tess_spans(
+            doc_id, pages, form_type, tax_year, conf=0.77
+        ),
+    )
+    gate_b, cons_b, floor_b = _run(with_tess)
+
+    assert gate_a == gate_b
+    assert cons_a is cons_b is True
+    assert floor_a is floor_b is True

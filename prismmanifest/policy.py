@@ -10,8 +10,12 @@ Defaults preserve 0.3.0 behavior. Flip env vars for enterprise-hard modes:
   (default: 3600).
 * ``PRISMMANIFEST_ESCALATION_MAX_PENDING`` — high-watermark alert on queue depth
   (default: 100).
+* ``PRISMMANIFEST_TESSERACT_ON_TEXT=1`` — run optional Tesseract corroboration on
+  digital text packages (default: off). Rasterizing synthetic/PIL text produces
+  environment-dependent OCR confidences and must not change gate outcomes by
+  default. When enabled, Tesseract **corroborates values only** — it does not
+  ``min()`` layout confidence (see DualOcrIngestor).
 """
-
 from __future__ import annotations
 
 import os
@@ -54,3 +58,10 @@ def escalation_max_pending(*, override: int | None = None) -> int:
         return max(1, int(raw))
     except ValueError:
         return 100
+
+
+def tesseract_on_text_enabled(*, override: bool | None = None) -> bool:
+    """Whether digital text packages may invoke optional Tesseract corroboration."""
+    if override is not None:
+        return bool(override)
+    return _truthy("PRISMMANIFEST_TESSERACT_ON_TEXT", default=False)

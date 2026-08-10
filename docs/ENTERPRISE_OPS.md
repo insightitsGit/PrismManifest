@@ -6,6 +6,7 @@
 | `PRISMMANIFEST_STRICT_SPAN_SLICE` | off (log + demote) | `1` → refuse soft digit-in-slice matches |
 | `PRISMMANIFEST_ESCALATION_SLA_SECONDS` | `3600` | Set to staffing SLA; alert on breach |
 | `PRISMMANIFEST_ESCALATION_MAX_PENDING` | `100` | High-watermark alert on queue depth |
+| `PRISMMANIFEST_TESSERACT_ON_TEXT` | off | `1` → optional Tesseract **value** corroboration on digital text (does **not** `min()` layout confidence) |
 
 ## Group 3 (do not weaken)
 

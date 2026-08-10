@@ -3,10 +3,12 @@ Dual-OCR ingest consensus engine.
 
 Engine A: native PDF / package text-layer stream
 Engine B: layout-aware secondary recognizer (deterministic layout re-tokenizer
-          with independent confidence scoring). When Tesseract+PIL are available,
-          Engine B confidence is folded down to min(layout, tesseract) for matching
-          amounts — Tesseract never replaces layout line_item keys (that previously
-          demoted clean documents to PASS_WITH_HUMAN).
+          with independent confidence scoring).
+
+Optional Tesseract (when enabled) **corroborates values** on matching micros —
+it must not replace layout line_item keys and must not ``min()`` layout
+confidence (synthetic PIL renders produce mediocre Tesseract scores that would
+make gate outcomes depend on whether pytesseract happens to be installed).
 """
 
 from __future__ import annotations
@@ -17,6 +19,8 @@ from pathlib import Path
 
 from prismmanifest.canonicalize import canonicalize_number, to_micro_units
 from prismmanifest.ingest.evidence import EvidenceIndex, EvidenceSpan
+from prismmanifest.ops.metrics import get_metrics
+from prismmanifest.policy import tesseract_on_text_enabled
 
 # Loose amount (Line N context): currency optional; still parses bare integers.
 # First alt requires ≥1 thousands group so 450000.00 is not read as 450.00.
@@ -72,6 +76,14 @@ class DualOcrIngestor:
 
     OCR_CONFIDENCE_FLOOR = 0.98
 
+    def __init__(self, *, use_tesseract: bool | None = None) -> None:
+        """
+        ``use_tesseract``: when True, optionally corroborate layout spans with
+        Tesseract if installed. Default follows ``PRISMMANIFEST_TESSERACT_ON_TEXT``
+        (off) so gate outcomes do not depend on an optional dependency.
+        """
+        self._use_tesseract = use_tesseract
+
     def ingest_text_package(
         self,
         *,
@@ -80,6 +92,7 @@ class DualOcrIngestor:
         form_type: str = "IRS_FORM_1040",
         tax_year: int = 2024,
         engine_b_noise: float = 0.0,
+        use_tesseract: bool | None = None,
     ) -> EvidenceIndex:
         """
         Ingest a multi-page text package (synthetic or extracted PDF text).
@@ -87,6 +100,9 @@ class DualOcrIngestor:
         `engine_b_noise` > 0 simulates OCR distortion for planted-error tests
         (digits randomly perturbed with lowered confidence).
         """
+        tess = tesseract_on_text_enabled(
+            override=use_tesseract if use_tesseract is not None else self._use_tesseract
+        )
         engine_a = self._engine_text_layer(doc_id, pages, form_type, tax_year, engine="pdf_text")
         engine_b = self._engine_layout_ocr(
             doc_id,
@@ -95,6 +111,7 @@ class DualOcrIngestor:
             tax_year,
             engine="layout_ocr",
             noise=engine_b_noise,
+            use_tesseract=tess,
         )
         return self._merge_consensus(doc_id, engine_a, engine_b, pages)
 
@@ -106,7 +123,11 @@ class DualOcrIngestor:
         tax_year: int = 0,
         engine_b_noise: float = 0.0,
     ) -> EvidenceIndex:
-        """Ingest a real PDF via text layer (+ optional Tesseract second path)."""
+        """Ingest a real PDF via text layer (+ layout Engine B).
+
+        Optional Tesseract follows the same policy as ``ingest_text_package``
+        (off by default; corroborate-only when enabled).
+        """
         path = Path(path)
         pages = self._extract_pdf_text_pages(path)
         if not pages:
@@ -228,22 +249,21 @@ class DualOcrIngestor:
         *,
         engine: str,
         noise: float,
+        use_tesseract: bool = False,
     ) -> IngestEngineResult:
         """
         Second engine: independent layout re-tokenizer (not a clone of Engine A).
 
         When noise>0, digits may be distorted and confidence drops below floor.
-        Tesseract (if installed) is an optional confidence fold-in only — raw OCR
-        tokens lack line_item keys and must not replace the layout engine.
+        Optional Tesseract corroborates matching micros without rewriting layout
+        confidence (avoids environment-dependent floors from synthetic renders).
         """
-        # Layout retokenizer is the structural Engine B (stable line_item keys).
-        # Tesseract is an optional confidence upgrade — never a full replacement —
-        # because raw OCR tokens lack line_item/label and break consensus matching.
         base = self._layout_retokenize(doc_id, pages, form_type, tax_year, engine=engine)
         if noise <= 0:
-            tesseract_spans = self._try_tesseract(doc_id, pages, form_type, tax_year)
-            if tesseract_spans is not None:
-                return self._fold_tesseract_confidence(base, tesseract_spans)
+            if use_tesseract:
+                tesseract_spans = self._try_tesseract(doc_id, pages, form_type, tax_year)
+                if tesseract_spans is not None:
+                    return self._corroborate_with_tesseract(base, tesseract_spans)
             return base
 
         # Planted OCR noise: distort every numeric span & lower confidence
@@ -277,24 +297,42 @@ class DualOcrIngestor:
             )
         return IngestEngineResult(engine=engine, spans=noisy, full_text=base.full_text)
 
-    def _fold_tesseract_confidence(
+    def _corroborate_with_tesseract(
         self,
         layout: IngestEngineResult,
         tesseract_spans: list[EvidenceSpan],
     ) -> IngestEngineResult:
-        """Keep layout keys; take min(layout, tesseract) confidence when micros agree."""
+        """
+        Keep layout keys and layout confidence.
+
+        When Tesseract uniquely agrees on (page, micro), record corroboration —
+        do **not** ``min(layout, tess)``. Synthetic PIL renders routinely score
+        ~0.7x and would demote clean digital docs under the OCR floor.
+        """
         by_page_micro: dict[tuple[int, int], list[EvidenceSpan]] = {}
         for ts in tesseract_spans:
             by_page_micro.setdefault((ts.page, ts.canonical_micro), []).append(ts)
 
+        metrics = get_metrics()
         folded: list[EvidenceSpan] = []
         for i, s in enumerate(layout.spans):
             conf = s.ocr_confidence
             engine = s.engine
             matches = by_page_micro.get((s.page, s.canonical_micro), [])
             if len(matches) == 1:
-                conf = min(conf, matches[0].ocr_confidence)
-                engine = "layout_ocr+tesseract"
+                engine = "layout_ocr+tesseract_corroborated"
+                metrics.incr("ingest.tesseract.corroborated")
+            else:
+                raw_digit = re.sub(r"[^\d]", "", s.raw_text)
+                for (page, micro), group in by_page_micro.items():
+                    if page != s.page or micro == s.canonical_micro or len(group) != 1:
+                        continue
+                    ts = group[0]
+                    if re.sub(r"[^\d]", "", ts.raw_text) == raw_digit:
+                        conf = min(conf, 0.5)
+                        engine = "layout_ocr+tesseract_conflict"
+                        metrics.incr("ingest.tesseract.conflict")
+                        break
             folded.append(
                 EvidenceIndex.make_span(
                     span_id=s.span_id if s.span_id else 10_000 + i + 1,
@@ -315,7 +353,11 @@ class DualOcrIngestor:
                     source_bytes=s.source_bytes,
                 )
             )
-        return IngestEngineResult(engine="layout_ocr+tesseract", spans=folded, full_text=layout.full_text)
+        return IngestEngineResult(
+            engine="layout_ocr+tesseract",
+            spans=folded,
+            full_text=layout.full_text,
+        )
 
     def _layout_retokenize(
         self,
