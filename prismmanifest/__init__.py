@@ -21,7 +21,7 @@ from prismmanifest.schema import (
 )
 from prismmanifest.verification.pipeline import PrismManifestPipeline
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 
 __all__ = [
     "Attestation",
