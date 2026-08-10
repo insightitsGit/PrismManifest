@@ -34,6 +34,11 @@ class EvidenceSpan:
     bbox: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
     dual_ocr_consensus: bool = False
     source_bytes: bytes = b""
+    # Temporal / amended document tree (1040 vs 1040-X for same tax year).
+    is_amended_return: bool = False
+    amendment_sequence: int = 0
+    root_form_type: str = ""
+    superseded_doc_ids: tuple[str, ...] = ()
 
     @property
     def value_fixed(self) -> str:
@@ -66,11 +71,28 @@ class EvidenceIndex:
         return [s.span_id for s in self.spans]
 
     def find_by_anchor(self, form_type: str, tax_year: int, line_item: str) -> list[EvidenceSpan]:
-        return [
-            s
-            for s in self.spans
-            if s.form_type == form_type and s.tax_year == tax_year and s.line_item == line_item
-        ]
+        from prismmanifest.anchors.temporal import (
+            apply_version_tree_to_span,
+            effective_form_type,
+            select_superseding_span,
+        )
+
+        hits = []
+        for s in self.spans:
+            apply_version_tree_to_span(s)
+            if int(s.tax_year) != int(tax_year) or s.line_item != line_item:
+                continue
+            if s.form_type == form_type or effective_form_type(s) == form_type:
+                hits.append(s)
+        if len(hits) <= 1:
+            return hits
+        winner = select_superseding_span(hits)
+        return [winner] if winner is not None else hits
+
+    def apply_temporal_supersession(self) -> None:
+        from prismmanifest.anchors.temporal import apply_temporal_supersession
+
+        self.spans = apply_temporal_supersession(self.spans)
 
     def fingerprint_lookup(self, fingerprint: str) -> list[EvidenceSpan]:
         return [s for s in self.spans if s.digit_fingerprint == fingerprint]

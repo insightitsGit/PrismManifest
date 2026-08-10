@@ -109,6 +109,7 @@ def _verify_numba_cuda(inp: GateVerifyInput) -> GateVerifyOutput:
         d_hits,
         d_fgates,
         e,
+        strict_anchors=inp.strict_anchors,
     )
     cuda.synchronize()
     field_gates = d_fgates.copy_to_host()

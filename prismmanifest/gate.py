@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from prismmanifest.attestation import AttestationError, KeyRing, verify_manifest
 from prismmanifest.binary_codec import decode_manifest, encode_manifest
+from prismmanifest.ops.telemetry import record_enforce_decision
 from prismmanifest.schema import GateStatus, ParameterManifest
 
 # Default clock-skew window for attestation freshness (threat model §7).
@@ -156,50 +157,86 @@ def enforce_group3_boundary(
         raise GateError("dag_compatibility_hash mismatch; stale manifest rejected")
 
     if manifest.gate is GateStatus.REFUSE:
-        return GateResult(
+        result = GateResult(
             decision=GateDecision.REJECT,
             gate_status=manifest.gate,
             message="gate=REFUSE: Group 3 execution blocked",
             manifest=manifest,
         )
+        record_enforce_decision(
+            result.decision.value,
+            gate_status=manifest.gate.value,
+            dag_id=manifest.dag_id,
+        )
+        return result
 
     if manifest.gate is GateStatus.PASS_WITH_HUMAN:
         if not allow_pass_with_human:
-            return GateResult(
+            result = GateResult(
                 decision=GateDecision.ACCEPT_PENDING_HUMAN,
                 gate_status=manifest.gate,
                 message="gate=PASS_WITH_HUMAN: awaiting human review clearance",
                 manifest=manifest,
             )
+            record_enforce_decision(
+                result.decision.value,
+                gate_status=manifest.gate.value,
+                dag_id=manifest.dag_id,
+            )
+            return result
         can_approve = isinstance(public_keys, KeyRing) or hasattr(public_keys, "approval_mac")
         if not can_approve:
-            return GateResult(
+            result = GateResult(
                 decision=GateDecision.ACCEPT_PENDING_HUMAN,
                 gate_status=manifest.gate,
                 message="gate=PASS_WITH_HUMAN: human approval requires KeyRing/SigningBackend issuer",
                 manifest=manifest,
             )
+            record_enforce_decision(
+                result.decision.value,
+                gate_status=manifest.gate.value,
+                dag_id=manifest.dag_id,
+            )
+            return result
         if not verify_human_approval_token(manifest, public_keys, human_approval_token or ""):
-            return GateResult(
+            result = GateResult(
                 decision=GateDecision.REJECT,
                 gate_status=manifest.gate,
                 message="gate=PASS_WITH_HUMAN: missing or unauthorized human approval artifact",
                 manifest=manifest,
             )
-        return GateResult(
+            record_enforce_decision(
+                result.decision.value,
+                gate_status=manifest.gate.value,
+                dag_id=manifest.dag_id,
+            )
+            return result
+        result = GateResult(
             decision=GateDecision.ACCEPT,
             gate_status=manifest.gate,
             message="gate=PASS_WITH_HUMAN: authorized human clearance granted",
             manifest=manifest,
         )
+        record_enforce_decision(
+            result.decision.value,
+            gate_status=manifest.gate.value,
+            dag_id=manifest.dag_id,
+        )
+        return result
 
     if manifest.gate is GateStatus.PASS:
-        return GateResult(
+        result = GateResult(
             decision=GateDecision.ACCEPT,
             gate_status=manifest.gate,
             message="gate=PASS: execution allowed",
             manifest=manifest,
         )
+        record_enforce_decision(
+            result.decision.value,
+            gate_status=manifest.gate.value,
+            dag_id=manifest.dag_id,
+        )
+        return result
 
     raise GateError(f"unknown gate status: {manifest.gate}")
 

@@ -90,6 +90,16 @@ class KmsEnvelopeBackend:
             client = boto3.client("kms")
             resp = client.decrypt(CiphertextBlob=wrapped, KeyId=kms_key_id)
             return resp["Plaintext"]
+        if self._mode == "gcp":
+            try:
+                from google.cloud import kms  # type: ignore
+            except ImportError as exc:
+                raise AttestationError(
+                    "google-cloud-kms required for mode=gcp; pip install 'prismmanifest[kms-gcp]'"
+                ) from exc
+            client = kms.KeyManagementServiceClient()
+            resp = client.decrypt(request={"name": kms_key_id, "ciphertext": wrapped})
+            return bytes(resp.plaintext)
         # local mode: wrapped = AESGCM(sha256(master))(nonce || data_key)
         master = os.environ.get("PRISMMANIFEST_KMS_LOCAL_MASTER")
         if not master:
@@ -110,8 +120,12 @@ class KmsEnvelopeBackend:
         store = Path(store_dir)
         store.mkdir(parents=True, exist_ok=True)
         mode = (mode or os.environ.get("PRISMMANIFEST_KMS_MODE", "local")).lower()
-        if mode not in ("local", "azure", "aws"):
-            raise AttestationError(f"unsupported KMS mode: {mode!r} (use local|azure|aws)")
+        if mode not in ("local", "azure", "aws", "gcp"):
+            raise AttestationError(f"unsupported KMS mode: {mode!r} (use local|azure|aws|gcp)")
+        if mode == "gcp":
+            from prismmanifest.keys.rotation import _generate_gcp_envelope
+
+            return _generate_gcp_envelope(store, key_id=key_id, kms_key_id=kms_key_id)
         kms_key_id = (
             kms_key_id
             or os.environ.get("PRISMMANIFEST_AZURE_KEY_ID")
@@ -140,6 +154,7 @@ class KmsEnvelopeBackend:
             "nonce": nonce.hex(),
             "ciphertext": ct.hex(),
             "wrapped_data_key": base64.b64encode(wrapped).decode("ascii"),
+            "created_at_unix": int(__import__("time").time()),
         }
         (store / f"{key_id}.kms.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         (store / f"{key_id}.public.pem").write_bytes(

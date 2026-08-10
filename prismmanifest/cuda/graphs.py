@@ -130,6 +130,7 @@ def verify_stream_fused(
         verifier.d_fgates[:f],
         e,
         stream=stream,
+        strict_anchors=inp.strict_anchors,
     )
     stream.synchronize()
     stages.kernel_ms = (time.perf_counter() - t1) * 1000.0

@@ -18,6 +18,8 @@ table ProvenanceSpan {
   char_end: uint32;
   raw_text: string;
   ocr_confidence: double;
+  // Reserved for C++ rebuild (schema 2.3+): is_amended_return, amendment_sequence.
+  // Python JSON ParameterManifest carries document_version_tree authoritatively today.
 }
 
 table VerifyFlags {

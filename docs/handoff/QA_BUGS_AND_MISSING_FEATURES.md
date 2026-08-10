@@ -22,6 +22,15 @@
 
 ---
 
+## Closed in 0.3.1–0.3.2 (enterprise gaps)
+
+- Strict anchors / soft span-slice policy + metrics (`docs/ENTERPRISE_OPS.md`)
+- Escalation queue SLA check + CLI (`escalation-sla`)
+- Metrics **wired** into `decide_gate_status`, `enforce_group3_boundary`, pipeline, escalation, review UI
+- Queue alerts: age SLA, high watermark, zero-pending-suspicious (PWH without enqueue)
+- Review UI confirmed on `EscalationQueue` (not AuditStore)
+- Temporal superseding (1040-X over 1040), brokerage table ingest, `/metrics` server, KMS 90-day rotation (`docs/ENTERPRISE_HARDENING.md`)
+
 ## Still open (needs external input or CUDA C++)
 
 1. Live **customer fax/scanned** PDFs in `.corpus/customer` (harness ready; synthetic ≠ live SLA)

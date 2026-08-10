@@ -78,9 +78,9 @@ def main(argv: list[str] | None = None) -> int:
     gen_kms.add_argument("--key-id", default="kms-prod-ed25519")
     gen_kms.add_argument(
         "--mode",
-        choices=("local", "azure", "aws"),
+        choices=("local", "azure", "aws", "gcp"),
         default="local",
-        help="azure = Azure Key Vault wrap (recommended for this deployment)",
+        help="azure = Azure Key Vault wrap; aws = AWS KMS; gcp = Cloud KMS; local = CI",
     )
     gen_kms.add_argument(
         "--kms-key-id",
@@ -99,6 +99,54 @@ def main(argv: list[str] | None = None) -> int:
 
     esc = sub.add_parser("escalation-list", help="List pending human escalations")
     esc.add_argument("--queue", type=Path, required=True)
+
+    esc_sla = sub.add_parser(
+        "escalation-sla",
+        help="Check review-queue SLA/alerts (age, high watermark, PWH without enqueue); exit 1 if unhealthy",
+    )
+    esc_sla.add_argument("--queue", type=Path, required=True)
+    esc_sla.add_argument(
+        "--max-age-seconds",
+        type=int,
+        default=None,
+        help="Override PRISMMANIFEST_ESCALATION_SLA_SECONDS (default 3600)",
+    )
+    esc_sla.add_argument(
+        "--max-pending",
+        type=int,
+        default=None,
+        help="Override PRISMMANIFEST_ESCALATION_MAX_PENDING (default 100)",
+    )
+    esc_sla.add_argument("--json-out", type=Path, default=None)
+
+    metrics_dump = sub.add_parser(
+        "metrics",
+        help="Print in-process PrismManifest metrics (counters + timings)",
+    )
+    metrics_dump.add_argument("--prometheus", action="store_true")
+    metrics_dump.add_argument(
+        "--sre",
+        action="store_true",
+        help="Emit SRE-facing series (verifications_total, escalation_rate, p99)",
+    )
+
+    metrics_srv = sub.add_parser(
+        "metrics-server",
+        help="Serve Prometheus /metrics (and /health) for Datadog/Grafana scrapers",
+    )
+    metrics_srv.add_argument("--bind", default="127.0.0.1:9108")
+
+    rot = sub.add_parser(
+        "rotate-kms-key",
+        help="Rotate KMS-envelope Ed25519 signing key (90-day policy; --force to override)",
+    )
+    rot.add_argument("--store", type=Path, required=True)
+    rot.add_argument("--mode", choices=("local", "azure", "aws", "gcp"), default="local")
+    rot.add_argument("--kms-key-id", default=None)
+    rot.add_argument("--new-key-id", default=None)
+    rot.add_argument("--force", action="store_true")
+    rot.add_argument("--max-age-days", type=int, default=None)
+
 
     g4 = sub.add_parser("g4-suite", help="Run FinancePackBench-G4 adversarial suite")
     g4.add_argument("--out", type=Path, default=Path("reports/g4"))
@@ -405,6 +453,57 @@ def main(argv: list[str] | None = None) -> int:
         q = EscalationQueue(args.queue)
         pending = q.list_pending()
         print(json.dumps([p.__dict__ for p in pending], indent=2))
+        return 0
+
+    if args.cmd == "escalation-sla":
+        q = EscalationQueue(args.queue)
+        report = q.refresh_metrics(
+            max_age_seconds=args.max_age_seconds,
+            max_pending=args.max_pending,
+        )
+        payload = report.to_dict()
+        if args.json_out:
+            args.json_out.parent.mkdir(parents=True, exist_ok=True)
+            args.json_out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        print(json.dumps(payload, indent=2))
+        return 0 if report.healthy else 1
+
+    if args.cmd == "metrics":
+        from prismmanifest.ops.metrics import get_metrics
+        from prismmanifest.ops.metrics_server import render_sre_prometheus
+
+        reg = get_metrics()
+        if args.sre or args.prometheus:
+            text = render_sre_prometheus() if args.sre else reg.to_prometheus()
+            print(text, end="")
+        else:
+            print(json.dumps(reg.to_dict(), indent=2))
+        return 0
+
+    if args.cmd == "metrics-server":
+        from prismmanifest.ops.metrics_server import serve_metrics
+
+        httpd = serve_metrics(args.bind)
+        print(json.dumps({"bind": args.bind, "paths": ["/metrics", "/health"]}, indent=2))
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            httpd.shutdown()
+        return 0
+
+    if args.cmd == "rotate-kms-key":
+        from prismmanifest.keys.rotation import RotationPolicy, rotate_kms_signing_key
+
+        policy = RotationPolicy(max_age_days=args.max_age_days) if args.max_age_days else None
+        result = rotate_kms_signing_key(
+            args.store,
+            mode=args.mode,
+            kms_key_id=args.kms_key_id,
+            new_key_id=args.new_key_id,
+            force=args.force,
+            policy=policy,
+        )
+        print(json.dumps(result.to_dict(), indent=2))
         return 0
 
     if args.cmd == "g4-suite":

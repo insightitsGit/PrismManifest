@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 
 from prismmanifest.anchors.parser import FormLayoutAnchorParser
 from prismmanifest.canonicalize import format_fixed
 from prismmanifest.ingest.evidence import EvidenceIndex, EvidenceSpan
+from prismmanifest.ops.metrics import get_metrics
+from prismmanifest.policy import strict_span_slice_enabled
 from prismmanifest.spans.pointers import SpanPointer
+
+logger = logging.getLogger(__name__)
 
 
 class SpanResolveError(Exception):
@@ -24,6 +29,7 @@ class ResolvedField:
     span_match: bool
     anchor_match: bool
     digit_match: bool
+    corpus_slice_soft: bool = False
 
 
 class SpanGroundedResolver:
@@ -32,9 +38,11 @@ class SpanGroundedResolver:
         index: EvidenceIndex,
         *,
         anchor_parser: FormLayoutAnchorParser | None = None,
+        strict_span_slice: bool | None = None,
     ) -> None:
         self.index = index
         self.anchor_parser = anchor_parser or FormLayoutAnchorParser()
+        self.strict_span_slice = strict_span_slice_enabled(override=strict_span_slice)
 
     def resolve(self, name: str, pointer: SpanPointer) -> ResolvedField:
         span = self.index.by_id(pointer.span_id)
@@ -49,16 +57,41 @@ class SpanGroundedResolver:
             if span.source_bytes != span.raw_text.encode("utf-8"):
                 raise SpanResolveError(f"span {pointer.span_id} failed verbatim byte binding")
 
+        corpus_slice_soft = False
         # Corpus slice check when offsets are within corpus
         corpus = self.index.raw_corpus
         if corpus and 0 <= span.char_start < span.char_end <= len(corpus):
             slice_text = corpus[span.char_start : span.char_end]
-            # Normalize whitespace for slice compare; digits must appear
-            if span.raw_text.replace(",", "") not in slice_text.replace(",", "") and slice_text.strip() != span.raw_text.strip():
-                # soft: require digit string presence
+            exact_ok = (
+                span.raw_text.replace(",", "") in slice_text.replace(",", "")
+                or slice_text.strip() == span.raw_text.strip()
+            )
+            if not exact_ok:
                 digits = "".join(ch for ch in span.raw_text if ch.isdigit())
-                if digits and digits not in "".join(ch for ch in slice_text if ch.isdigit()):
+                slice_digits = "".join(ch for ch in slice_text if ch.isdigit())
+                if not digits or digits not in slice_digits:
                     raise SpanResolveError(f"span {pointer.span_id} raw_text not found at corpus offsets")
+                # Soft path: digits present in slice but exact text did not match.
+                if self.strict_span_slice:
+                    raise SpanResolveError(
+                        f"span {pointer.span_id} soft corpus-slice match refused "
+                        f"(PRISMMANIFEST_STRICT_SPAN_SLICE / strict_span_slice)"
+                    )
+                corpus_slice_soft = True
+                logger.warning(
+                    "span_slice_soft field=%s span_id=%s doc_id=%s "
+                    "char_start=%s char_end=%s raw_text=%r slice=%r",
+                    name,
+                    pointer.span_id,
+                    span.doc_id,
+                    span.char_start,
+                    span.char_end,
+                    span.raw_text,
+                    slice_text,
+                )
+                metrics = get_metrics()
+                metrics.incr("span_slice_soft")
+                metrics.incr(f"span_slice_soft_field:{name}")
 
         anchor_match = self._anchor_match(span, pointer)
         return ResolvedField(
@@ -70,6 +103,7 @@ class SpanGroundedResolver:
             span_match=True,
             anchor_match=anchor_match,
             digit_match=True,
+            corpus_slice_soft=corpus_slice_soft,
         )
 
     def _anchor_match(self, span: EvidenceSpan, pointer: SpanPointer) -> bool:

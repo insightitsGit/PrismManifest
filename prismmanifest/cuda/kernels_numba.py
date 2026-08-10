@@ -7,13 +7,14 @@ from prismmanifest.cuda.env_bootstrap import ensure_cuda_home_shim
 ensure_cuda_home_shim()
 
 from numba import cuda  # type: ignore
-import numpy as np
 
 from prismmanifest.cuda.verify_core import IMMATERIAL_MICRO, OCR_FLOOR
 
 
 @cuda.jit
-def gate_verify_kernel(dis, ocr, span, anc, plaus, emicro, efp, qmicro, qfp, hits, fgates, n_e):
+def gate_verify_kernel(
+    dis, ocr, span, anc, plaus, emicro, efp, qmicro, qfp, hits, fgates, n_e, strict_anchors
+):
     i = cuda.grid(1)
     if i >= dis.shape[0]:
         return
@@ -30,6 +31,9 @@ def gate_verify_kernel(dis, ocr, span, anc, plaus, emicro, efp, qmicro, qfp, hit
         return
     if dis[i] > IMMATERIAL_MICRO:
         fgates[i] = 0
+        return
+    if anc[i] == 0 and strict_anchors != 0:
+        fgates[i] = 0  # REFUSE under enterprise strict anchors
         return
     if dis[i] > 0 or ocr[i] < OCR_FLOOR or anc[i] == 0:
         fgates[i] = 1  # PASS_WITH_HUMAN
@@ -51,6 +55,8 @@ def launch_gate_kernel(
     d_fgates,
     n_e: int,
     stream=None,
+    *,
+    strict_anchors: bool = False,
 ) -> None:
     f = d_dis.shape[0]
     threads = 128 if f >= 128 else 32
@@ -71,4 +77,5 @@ def launch_gate_kernel(
         d_hits,
         d_fgates,
         n_e,
+        1 if strict_anchors else 0,
     )

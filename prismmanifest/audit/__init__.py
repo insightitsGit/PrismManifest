@@ -1,4 +1,4 @@
-from prismmanifest.audit.escalation import EscalationQueue, EscalationRecord
+from prismmanifest.audit.escalation import EscalationQueue, EscalationRecord, EscalationSlaReport
 from prismmanifest.audit.store import AuditStore, AuditRecord
 from prismmanifest.audit.replay import replay_receipt
 
@@ -7,5 +7,6 @@ __all__ = [
     "AuditStore",
     "EscalationQueue",
     "EscalationRecord",
+    "EscalationSlaReport",
     "replay_receipt",
 ]

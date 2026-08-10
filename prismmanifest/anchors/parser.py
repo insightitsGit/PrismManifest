@@ -70,8 +70,12 @@ class FormLayoutAnchorParser:
         expected_line_item: str,
     ) -> bool:
         """Strict schema requirement check (temporal + line-item + form)."""
-        return (
-            span.tax_year == expected_tax_year
-            and span.form_type == expected_form_type
-            and span.line_item == expected_line_item
-        )
+        from prismmanifest.anchors.temporal import apply_version_tree_to_span, effective_form_type
+
+        apply_version_tree_to_span(span)
+        if span.tax_year != expected_tax_year or span.line_item != expected_line_item:
+            return False
+        if span.form_type == expected_form_type:
+            return True
+        # Amended 1040-X satisfies expected Form 1040 line for the same tax year.
+        return effective_form_type(span) == expected_form_type and span.is_amended_return

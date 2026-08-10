@@ -36,6 +36,33 @@ class GateStatus(str, Enum):
 
 
 @dataclass(slots=True)
+class DocumentVersionTree:
+    is_amended_return: bool = False
+    amendment_sequence: int = 0
+    root_form_type: str = ""
+    superseded_doc_ids: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict:
+        return {
+            "is_amended_return": self.is_amended_return,
+            "amendment_sequence": int(self.amendment_sequence),
+            "root_form_type": self.root_form_type,
+            "superseded_doc_ids": list(self.superseded_doc_ids),
+        }
+
+    @classmethod
+    def from_mapping(cls, data: dict | None) -> DocumentVersionTree:
+        if not data:
+            return cls()
+        return cls(
+            is_amended_return=bool(data.get("is_amended_return", False)),
+            amendment_sequence=int(data.get("amendment_sequence") or 0),
+            root_form_type=str(data.get("root_form_type") or ""),
+            superseded_doc_ids=tuple(data.get("superseded_doc_ids") or ()),
+        )
+
+
+@dataclass(slots=True)
 class ProvenanceSpan:
     doc_id: str
     page: int
@@ -45,6 +72,7 @@ class ProvenanceSpan:
     char_end: int
     raw_text: str
     ocr_confidence: float
+    document_version_tree: DocumentVersionTree = field(default_factory=DocumentVersionTree)
 
 
 @dataclass(slots=True)
@@ -99,7 +127,7 @@ class ParameterManifest:
             "schema_version": self.schema_version,
             "dag_id": self.dag_id,
             "dag_compatibility_hash": self.dag_compatibility_hash,
-            "fields": [_field_to_dict(f) for f in self.fields],
+            "fields": [_field_to_dict(f, include_version_tree=False) for f in self.fields],
             "quorum": {
                 "required_votes": self.quorum.required_votes,
                 "obtained_votes": self.quorum.obtained_votes,
@@ -109,12 +137,23 @@ class ParameterManifest:
         }
 
     def to_dict(self) -> dict[str, Any]:
-        payload = self.signing_payload()
-        payload["attestation"] = {
-            "algorithm": self.attestation.algorithm,
-            "key_id": self.attestation.key_id,
-            "signature_base64": self.attestation.signature_base64,
-            "signed_at_unix": self.attestation.signed_at_unix,
+        payload = {
+            "schema_version": self.schema_version,
+            "dag_id": self.dag_id,
+            "dag_compatibility_hash": self.dag_compatibility_hash,
+            "fields": [_field_to_dict(f, include_version_tree=True) for f in self.fields],
+            "quorum": {
+                "required_votes": self.quorum.required_votes,
+                "obtained_votes": self.quorum.obtained_votes,
+                "disagreements": list(self.quorum.disagreements),
+            },
+            "gate": self.gate.value,
+            "attestation": {
+                "algorithm": self.attestation.algorithm,
+                "key_id": self.attestation.key_id,
+                "signature_base64": self.attestation.signature_base64,
+                "signed_at_unix": self.attestation.signed_at_unix,
+            },
         }
         return payload
 
@@ -146,7 +185,23 @@ class ParameterManifest:
         )
 
 
-def _field_to_dict(claim: FieldClaim) -> dict[str, Any]:
+def _field_to_dict(claim: FieldClaim, *, include_version_tree: bool = True) -> dict[str, Any]:
+    provenance = []
+    for p in claim.provenance:
+        row = {
+            "doc_id": p.doc_id,
+            "page": p.page,
+            "form_anchor": p.form_anchor,
+            "tax_year": p.tax_year,
+            "char_start": p.char_start,
+            "char_end": p.char_end,
+            "raw_text": p.raw_text,
+            # Stable JSON number for signing / FlatBuffer float64 round-trip.
+            "ocr_confidence": round(float(p.ocr_confidence), 6),
+        }
+        if include_version_tree:
+            row["document_version_tree"] = p.document_version_tree.to_dict()
+        provenance.append(row)
     return {
         "name": claim.name,
         "value_fixed": claim.value_fixed,
@@ -154,20 +209,38 @@ def _field_to_dict(claim: FieldClaim) -> dict[str, Any]:
         "unit": claim.unit,
         "digit_fingerprint": claim.digit_fingerprint,
         "method_votes": list(claim.method_votes),
-        "provenance": [
-            {
-                **asdict(p),
-                # Stable JSON number for signing / FlatBuffer float64 round-trip.
-                "ocr_confidence": round(float(p.ocr_confidence), 6),
-            }
-            for p in claim.provenance
-        ],
+        "provenance": provenance,
         "verify": asdict(claim.verify),
     }
 
 
 def _field_from_dict(data: dict[str, Any]) -> FieldClaim:
     verify = data.get("verify") or {}
+    provenance = []
+    for p in data.get("provenance") or []:
+        tree_data = p.get("document_version_tree")
+        if tree_data is None and (
+            "is_amended_return" in p or "amendment_sequence" in p
+        ):
+            tree_data = {
+                "is_amended_return": p.get("is_amended_return", False),
+                "amendment_sequence": p.get("amendment_sequence", 0),
+                "root_form_type": p.get("root_form_type", ""),
+                "superseded_doc_ids": p.get("superseded_doc_ids") or [],
+            }
+        provenance.append(
+            ProvenanceSpan(
+                doc_id=p["doc_id"],
+                page=int(p["page"]),
+                form_anchor=p["form_anchor"],
+                tax_year=int(p["tax_year"]),
+                char_start=int(p["char_start"]),
+                char_end=int(p["char_end"]),
+                raw_text=p["raw_text"],
+                ocr_confidence=float(p["ocr_confidence"]),
+                document_version_tree=DocumentVersionTree.from_mapping(tree_data),
+            )
+        )
     return FieldClaim(
         name=data["name"],
         value_fixed=data["value_fixed"],
@@ -175,7 +248,7 @@ def _field_from_dict(data: dict[str, Any]) -> FieldClaim:
         unit=data["unit"],
         digit_fingerprint=data["digit_fingerprint"],
         method_votes=list(data.get("method_votes") or []),
-        provenance=[ProvenanceSpan(**p) for p in data.get("provenance") or []],
+        provenance=provenance,
         verify=VerifyFlags(
             span_match=bool(verify.get("span_match", False)),
             anchor_match=bool(verify.get("anchor_match", False)),

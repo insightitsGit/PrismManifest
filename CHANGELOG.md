@@ -2,9 +2,30 @@
 
 ## Unreleased
 
-- **Renamed product** ParamGate → **PrismManifest**; package `prismmanifest`; CLI `prismmanifest-gate`.
-- Historical `reports/` artifacts updated to PrismManifest branding.
-- GitHub preferred remote: `insightitsGit/PrismManifest`.
+## 0.3.2 — 2026-08-09
+
+### Enterprise production hardening
+- **Temporal superseding**: `DocumentVersionTree` + amended 1040-X wins over original for same tax year/line (`anchors/temporal.py`).
+- **Brokerage tables**: layout-aware bbox column reconstructor + fused-line defuse (`ingest/brokerage_table.py`); optional `pdfplumber` extra.
+- **SRE metrics**: `metrics --sre`, `metrics-server` `/metrics` with verifications_total, escalation_rate_percent, p99_latency_seconds, OCR buckets; optional OTEL extra.
+- **KMS rotation**: `rotate-kms-key` with 90-day policy, Azure/AWS/GCP/local adapters, public-key cache invalidation.
+- **Escalation queue concurrency**: exclusive file lock + thread RLock on enqueue/decide; `escalation.time_to_decision` p50/p99; day-bucket + reason-fragment counters for PWH trends.
+
+## 0.3.1 — 2026-08-09
+
+### Enterprise hardening
+- **Strict anchors** (`PRISMMANIFEST_STRICT_ANCHORS=1` / `strict_anchors=True`): `anchors_verified=False` → `REFUSE` (default remains demote to `PASS_WITH_HUMAN`).
+- **Soft corpus-slice telemetry**: resolver logs + metrics when digit-only fallback is used; soft match demotes to `PASS_WITH_HUMAN`; `PRISMMANIFEST_STRICT_SPAN_SLICE=1` refuses soft matches.
+- **Per-field anchor-fail metrics**: `anchors_unverified`, `anchors_unverified_field:*`, `anchors_unverified_type:{form}:{line}`.
+- **Escalation SLA**: `EscalationQueue.sla_status` / `refresh_metrics`; CLI `prismmanifest-gate escalation-sla` (exit 1 on breach); env `PRISMMANIFEST_ESCALATION_SLA_SECONDS` (default 3600).
+- CUDA host/device kernel honors `GateVerifyInput.strict_anchors` for parity.
+
+### Metrics wiring (ops visibility)
+- `decide_gate_status` emits `gate.pass` / `gate.pass_with_human` / `gate.refuse` + reason/facet/DAG labels.
+- `enforce_group3_boundary` emits `enforce.*` decision counters.
+- Queue alerts: age SLA, **high watermark** (`PRISMMANIFEST_ESCALATION_MAX_PENDING`), **zero_pending_suspicious** (PWH without enqueue).
+- Review UI reads `EscalationQueue`, shows alerts, emits `review.*` counters; empty-queue copy explains attach requirement.
+- Prometheus export sanitizes dotted metric names.
 
 ## 0.3.0 — 2026-08-09
 

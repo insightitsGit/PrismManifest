@@ -3,6 +3,8 @@
 | Document | Role | Version |
 |----------|------|---------|
 | [USAGE_FOR_ENGINEERS_AND_ARCHITECTS.md](./USAGE_FOR_ENGINEERS_AND_ARCHITECTS.md) | How eng / AI architects use PrismManifest | living |
+| [ENTERPRISE_OPS.md](./ENTERPRISE_OPS.md) | Strict anchors, soft-slice, review-queue SLA | living |
+| [ENTERPRISE_HARDENING.md](./ENTERPRISE_HARDENING.md) | Temporal supersede, brokerage tables, /metrics, KMS rotation | living |
 | [PRISMMANIFEST_MASTER_SPECIFICATION.md](./PRISMMANIFEST_MASTER_SPECIFICATION.md) | Executive narrative + index + impl status | v2.2.0 (+2026-08-09) |
 | [PRISMMANIFEST_SYSTEM_DESIGN.md](./PRISMMANIFEST_SYSTEM_DESIGN.md) | Architecture, contracts, threat model + impl status | v2.2.0 (+2026-08-09) |
 | [PRISMMANIFEST_IMPLEMENTATION_PLAN.md](./PRISMMANIFEST_IMPLEMENTATION_PLAN.md) | Phases, SLAs, FinancePackBench + phase realization | v2.2.0 (+2026-08-09) |

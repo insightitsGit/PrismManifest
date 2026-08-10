@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlparse
 from prismmanifest.attestation import KeyRing
 from prismmanifest.audit.escalation import EscalationQueue, EscalationRecord
 from prismmanifest.gate import GateDecision, enforce_group3_boundary, make_human_approval_token
+from prismmanifest.ops.telemetry import record_review_action
 from prismmanifest.schema import ParameterManifest
 
 
@@ -68,6 +69,7 @@ class ReviewApp:
         enforce: bool = True,
     ) -> dict[str, Any]:
         rec = self.queue.decide(escalation_id, approve=True, note=note)
+        record_review_action("approve")
         manifest = ParameterManifest.from_dict(rec.manifest)
         token = make_human_approval_token(manifest, self.keyring)
         out: dict[str, Any] = {
@@ -91,10 +93,16 @@ class ReviewApp:
                 "message": result.message,
                 "accepted": result.decision is GateDecision.ACCEPT,
             }
+            record_review_action(
+                "approve_enforce_accept"
+                if result.decision is GateDecision.ACCEPT
+                else "approve_enforce_other"
+            )
         return out
 
     def reject(self, escalation_id: str, *, note: str = "") -> dict[str, Any]:
         rec = self.queue.decide(escalation_id, approve=False, note=note)
+        record_review_action("reject")
         return {
             "escalation_id": escalation_id,
             "status": rec.status,
@@ -103,6 +111,8 @@ class ReviewApp:
 
     def render_index(self) -> str:
         pending = self.get_pending()
+        report = self.queue.refresh_metrics()
+        record_review_action("list_pending")
         rows = []
         for r in pending:
             gate = (r.manifest or {}).get("gate", "?")
@@ -119,10 +129,27 @@ class ReviewApp:
             if rows
             else "<tr><td colspan='4'><em>No pending escalations</em></td></tr>"
         )
+        alert_html = ""
+        if report.alerts:
+            items = "".join(f"<li>{_esc(a)}</li>" for a in report.alerts)
+            alert_html = (
+                f"<div class='alert'><strong>Queue alerts</strong><ul>{items}</ul></div>"
+            )
+        elif not pending:
+            alert_html = (
+                "<p><em>Queue is empty. This UI reads "
+                "<code>EscalationQueue</code> (not AuditStore). "
+                "PASS_WITH_HUMAN only appears here when the pipeline is constructed "
+                "with <code>escalation_queue=...</code> and <code>auto_escalate=True</code>.</em></p>"
+            )
         return _page(
             "Pending escalations",
             f"""
-            <p>Queue: <code>{_esc(self.queue.root)}</code> · Keys: <code>{_esc(self.keys_path)}</code></p>
+            <p>Queue: <code>{_esc(self.queue.root)}</code> · Keys: <code>{_esc(self.keys_path)}</code>
+            · Pending: <strong>{report.pending_count}</strong>
+            · SLA: {report.sla_seconds}s
+            · Max pending: {report.max_pending}</p>
+            {alert_html}
             <table>
               <thead><tr><th>ID</th><th>Gate</th><th>Reason</th><th>Created</th></tr></thead>
               <tbody>{body}</tbody>
@@ -238,6 +265,8 @@ def _page(title: str, body: str) -> str:
     code {{ font-family: Consolas, monospace; font-size: 0.9em; }}
     dl {{ display: grid; grid-template-columns: 10rem 1fr; gap: 0.35rem 1rem; }}
     dt {{ font-weight: bold; }}
+    .alert {{ border: 1px solid #8a3b12; background: rgba(255, 236, 220, 0.9);
+              padding: 0.75rem 1rem; margin: 1rem 0; }}
   </style>
 </head>
 <body>

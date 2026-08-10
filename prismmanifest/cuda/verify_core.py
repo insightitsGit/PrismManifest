@@ -46,6 +46,8 @@ class GateVerifyInput:
     evidence_fp_prefix: np.ndarray  # uint64 [E] — first 8 bytes of blake3 as int
     query_micro: np.ndarray  # int64 [F]
     query_fp_prefix: np.ndarray  # uint64 [F]
+    # When True, anchors_verified=0 → REFUSE (enterprise hard mode).
+    strict_anchors: bool = False
 
 
 @dataclass(slots=True)
@@ -90,6 +92,9 @@ def verify_gate_host(inp: GateVerifyInput) -> GateVerifyOutput:
             field_gates[i] = GateCode.REFUSE
             continue
         if int(inp.disagreement_micro[i]) > IMMATERIAL_MICRO:
+            field_gates[i] = GateCode.REFUSE
+            continue
+        if not inp.anchors_verified[i] and inp.strict_anchors:
             field_gates[i] = GateCode.REFUSE
             continue
         if (

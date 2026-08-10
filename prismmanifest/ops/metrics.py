@@ -8,6 +8,20 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
+def _prometheus_metric_name(name: str) -> str:
+    """Prometheus metric names: [a-zA-Z_:][a-zA-Z0-9_:]* — sanitize dots/colons."""
+    cleaned = []
+    for ch in name:
+        if ch.isalnum() or ch in "_:":
+            cleaned.append(ch)
+        else:
+            cleaned.append("_")
+    body = "".join(cleaned).strip("_") or "metric"
+    if body[0].isdigit():
+        body = f"m_{body}"
+    return f"prismmanifest_{body}"
+
+
 @dataclass
 class MetricsRegistry:
     counters: dict[str, int] = field(default_factory=dict)
@@ -17,6 +31,15 @@ class MetricsRegistry:
     def incr(self, name: str, n: int = 1) -> None:
         with self._lock:
             self.counters[name] = self.counters.get(name, 0) + n
+
+    def set(self, name: str, value: int | float) -> None:
+        """Set a gauge-like counter to an absolute value (pending depth, ages)."""
+        with self._lock:
+            self.counters[name] = int(value)
+
+    def get(self, name: str, default: int = 0) -> int:
+        with self._lock:
+            return int(self.counters.get(name, default))
 
     def observe_ms(self, name: str, ms: float) -> None:
         with self._lock:
@@ -34,6 +57,11 @@ class MetricsRegistry:
                 reg.observe_ms(name, (time.perf_counter() - self_inner.t0) * 1000.0)
 
         return _Timer()
+
+    def reset(self) -> None:
+        with self._lock:
+            self.counters.clear()
+            self.timings_ms.clear()
 
     def to_dict(self) -> dict[str, Any]:
         with self._lock:
@@ -54,10 +82,10 @@ class MetricsRegistry:
         lines: list[str] = []
         data = self.to_dict()
         for k, v in data["counters"].items():
-            lines.append(f"prismmanifest_{k} {v}")
+            lines.append(f"{_prometheus_metric_name(k)} {v}")
         for k, stats in data["timings"].items():
-            lines.append(f'prismmanifest_{k}_p50_ms {stats["p50_ms"]}')
-            lines.append(f'prismmanifest_{k}_p99_ms {stats["p99_ms"]}')
+            lines.append(f'{_prometheus_metric_name(k)}_p50_ms {stats["p50_ms"]}')
+            lines.append(f'{_prometheus_metric_name(k)}_p99_ms {stats["p99_ms"]}')
         return "\n".join(lines) + "\n"
 
 

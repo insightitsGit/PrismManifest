@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prismmanifest"
-version = "0.3.0"
+version = "0.3.2"
 description = "Zero-trust tool-argument gate for deterministic AI tool execution (signed ParameterManifest before Group 3 DAGs)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -73,6 +73,17 @@ kms-azure = [
 ]
 kms-aws = [
   "boto3>=1.34.0",
+]
+kms-gcp = [
+  "google-cloud-kms>=2.21.0",
+]
+brokerage = [
+  "pdfplumber>=0.11.0",
+]
+otel = [
+  "opentelemetry-api>=1.24.0",
+  "opentelemetry-sdk>=1.24.0",
+  "opentelemetry-exporter-otlp-proto-http>=1.24.0",
 ]
 
 [project.urls]

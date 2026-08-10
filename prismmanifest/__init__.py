@@ -11,6 +11,7 @@ from prismmanifest.gate import GateDecision, GateError, enforce_group3_boundary
 from prismmanifest.integrations import parameter_gated
 from prismmanifest.schema import (
     Attestation,
+    DocumentVersionTree,
     FieldClaim,
     GateStatus,
     ParameterManifest,
@@ -20,11 +21,12 @@ from prismmanifest.schema import (
 )
 from prismmanifest.verification.pipeline import PrismManifestPipeline
 
-__version__ = "0.3.0"
+__version__ = "0.3.2"
 
 __all__ = [
     "Attestation",
     "AttestationError",
+    "DocumentVersionTree",
     "FieldClaim",
     "GateDecision",
     "GateError",

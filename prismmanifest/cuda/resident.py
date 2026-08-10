@@ -95,6 +95,7 @@ class ResidentCudaVerifier:
             self.d_hits[:f],
             self.d_fgates[:f],
             e,
+            strict_anchors=False,
         )
         self._cuda.synchronize()
 
@@ -161,6 +162,7 @@ class ResidentCudaVerifier:
                 self.d_hits[:f],
                 self.d_fgates[:f],
                 e,
+                strict_anchors=inp.strict_anchors,
             )
             end.record()
             end.synchronize()
@@ -180,6 +182,7 @@ class ResidentCudaVerifier:
                 self.d_hits[:f],
                 self.d_fgates[:f],
                 e,
+                strict_anchors=inp.strict_anchors,
             )
             self._cuda.synchronize()
 
