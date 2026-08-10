@@ -17,7 +17,20 @@ from prismmanifest.gate import GateDecision, enforce_group3_boundary
 from prismmanifest.schema import ParameterManifest
 
 
+def _ensure_utf8_stdio() -> None:
+    """Avoid Windows cp1252 crashes when printing help with Unicode."""
+    for stream in (sys.stdout, sys.stderr):
+        reconf = getattr(stream, "reconfigure", None)
+        if not callable(reconf):
+            continue
+        try:
+            reconf(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001 — best-effort console fix
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _ensure_utf8_stdio()
     parser = argparse.ArgumentParser(prog="prismmanifest-gate", description="PrismManifest tools")
     sub = parser.add_subparsers(dest="cmd", required=False)
 
@@ -48,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Require real GPU host↔cuda parity; exit non-zero with clear SKIP if no CUDA",
     )
 
-    lat = sub.add_parser("latency", help="Measure host gate p99 latency (SLO ≤ 15 ms)")
+    lat = sub.add_parser("latency", help="Measure host gate p99 latency (SLO <= 15 ms)")
     lat.add_argument("--iterations", type=int, default=500)
     lat.add_argument("--warmup", type=int, default=50)
     lat.add_argument("--json-out", type=Path, default=None)
@@ -144,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Gemini model id (default gemini-2.5-flash-lite)",
     )
 
-    sem = sub.add_parser("bench-semantic", help="B3: semantic binding (value ≠ meaning)")
+    sem = sub.add_parser("bench-semantic", help="B3: semantic binding (value != meaning)")
     sem.add_argument("--out", type=Path, default=Path("reports/semantic"))
 
     conc = sub.add_parser("bench-concurrency", help="B6: concurrent host-gate stress")
