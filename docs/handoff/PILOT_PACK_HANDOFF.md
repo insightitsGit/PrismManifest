@@ -2,24 +2,24 @@
 
 | Field | Value |
 |-------|-------|
-| **Pilot ID** | `PARAMGATE-PILOT-PACK-2026-08-09` |
+| **Pilot ID** | `PRISMMANIFEST-PILOT-PACK-2026-08-09` |
 | **Bundle** | [`reports/pilot_pack/PILOT_PACK.md`](../../reports/pilot_pack/PILOT_PACK.md) |
 | **Pytest** | **93 passed** (refreshed 2026-08-09 post-doc sync) |
 | **CUDA parity** | **PASS** |
 | **Ugly+LLM critical FA** | **0.0%** — full keyed re-run 2026-08-09 (8 + 64 scale + pilot); see [`reports/LLM_FULL_RUN_2026-08-09.md`](../../reports/LLM_FULL_RUN_2026-08-09.md) |
 | **LLM cost** | ~$0.007 total est.; ephemeral Gemini key **created then deleted** |
-| **Cloud cleanup** | Azure paramgate RGs **none**; GCP only `InsightITS-Website-Chat-v2` left |
+| **Cloud cleanup** | Azure prismmanifest RGs **none**; GCP only `InsightITS-Website-Chat-v2` left |
 
 ## Commands
 
 ```powershell
 . .\scripts\setup_cuda_env.ps1
-$env:PARAMGATE_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\paramgate_gate_enforce.exe"
-paramgate-gate bench-arch --out reports/arch_e2e
+$env:PRISMMANIFEST_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\prismmanifest_gate_enforce.exe"
+prismmanifest-gate bench-arch --out reports/arch_e2e
 # With key:
-$env:PARAMGATE_GEMINI_API_KEY = "..."
-paramgate-gate bench-customer-llm --out reports/customer_llm
-paramgate-gate pilot-pack --out reports/pilot_pack
+$env:PRISMMANIFEST_GEMINI_API_KEY = "..."
+prismmanifest-gate bench-customer-llm --out reports/customer_llm
+prismmanifest-gate pilot-pack --out reports/pilot_pack
 # Delete key when done
 ```
 

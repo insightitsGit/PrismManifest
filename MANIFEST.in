@@ -1,0 +1,18 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include pyproject.toml
+recursive-include schemas *.fbs
+recursive-include proto *.proto
+recursive-include docs *.md
+recursive-include docs/pdf *.pdf
+recursive-include docs/pdf *.md
+global-exclude *.pyc
+global-exclude __pycache__
+global-exclude .cuda_home_shim/**
+global-exclude reports/**
+global-exclude .corpus/**
+global-exclude .keys/**
+global-exclude .hsm/**
+global-exclude .kms/**
+global-exclude cpp/gate/build/**

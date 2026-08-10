@@ -1,10 +1,10 @@
-"""Pytest entry for FinancePackBench-G4 (related to ParamGate Group 4 — confirmed)."""
+"""Pytest entry for FinancePackBench-G4 (related to PrismManifest Group 4 — confirmed)."""
 
 from pathlib import Path
 
-from paramgate.bench.g4_suite.cases import build_g4_cases
-from paramgate.bench.g4_suite.harness import run_g4_suite
-from paramgate.bench.g4_suite.report import summarize, write_g4_report
+from prismmanifest.bench.g4_suite.cases import build_g4_cases
+from prismmanifest.bench.g4_suite.harness import run_g4_suite
+from prismmanifest.bench.g4_suite.report import summarize, write_g4_report
 
 
 def test_g4_suite_related_and_runs(tmp_path: Path):

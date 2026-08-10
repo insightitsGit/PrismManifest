@@ -3,11 +3,11 @@
  * enforce gate status. No DAG compute runs on REJECT / REFUSE / pending human.
  *
  * Usage:
- *   paramgate_gate_enforce <manifest.fbs> <public.pem> [expected_key_id] [expected_dag_id]
+ *   prismmanifest_gate_enforce <manifest.fbs> <public.pem> [expected_key_id] [expected_dag_id]
  *
  * Exit codes: 0 ACCEPT, 2 ACCEPT_PENDING_HUMAN, 1 REJECT / error.
  */
-#include "paramgate/manifest.hpp"
+#include "prismmanifest/manifest.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -34,7 +34,7 @@ static std::string read_text(const std::string& path) {
 
 int main(int argc, char** argv) {
   if (argc < 3) {
-    std::cerr << "usage: paramgate_gate_enforce <manifest.fbs> <public.pem> "
+    std::cerr << "usage: prismmanifest_gate_enforce <manifest.fbs> <public.pem> "
                  "[expected_key_id] [expected_dag_id]\n";
     return 1;
   }
@@ -43,14 +43,14 @@ int main(int argc, char** argv) {
     auto pem = read_text(argv[2]);
     std::string key_id = argc > 3 ? argv[3] : "";
     std::string dag_id = argc > 4 ? argv[4] : "";
-    auto result = paramgate::enforce_group3_boundary_flatbuffer(
+    auto result = prismmanifest::enforce_group3_boundary_flatbuffer(
         fb.data(), fb.size(), pem, key_id, dag_id, "", false);
     std::cout << result.message << "\n";
-    if (result.decision == paramgate::GateDecision::ACCEPT) {
+    if (result.decision == prismmanifest::GateDecision::ACCEPT) {
       // Placeholder: DAG compute would run only after ACCEPT.
       return 0;
     }
-    if (result.decision == paramgate::GateDecision::ACCEPT_PENDING_HUMAN) {
+    if (result.decision == prismmanifest::GateDecision::ACCEPT_PENDING_HUMAN) {
       return 2;
     }
     return 1;

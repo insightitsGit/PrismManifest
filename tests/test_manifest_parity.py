@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from paramgate.bench.manifest_parity import run_manifest_parity
-from paramgate.cpp_bridge import cpp_cli_path, cpp_inprocess_available
+from prismmanifest.bench.manifest_parity import run_manifest_parity
+from prismmanifest.cpp_bridge import cpp_cli_path, cpp_inprocess_available
 
 
 def test_manifest_parity_smoke():

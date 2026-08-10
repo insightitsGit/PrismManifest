@@ -1,8 +1,8 @@
-# ParamGate Full Local Run — 2026-08-09
+# PrismManifest Full Local Run — 2026-08-09
 
 | Field | Value |
 |-------|-------|
-| **Run ID** | `PARAMGATE-LOCAL-FULL-2026-08-09_002950` |
+| **Run ID** | `PRISMMANIFEST-LOCAL-FULL-2026-08-09_002950` |
 | **When** | 2026-08-09 ~00:29 PDT |
 | **Workspace** | `C:\code\CudaDesign` |
 | **LLM** | Skipped (`--skip-llm`; no Gemini key / $0) |
@@ -30,14 +30,14 @@ Warnings: Numba low-occupancy only — not failures.
 ```powershell
 cd C:\code\CudaDesign
 . .\scripts\setup_cuda_env.ps1
-$env:PARAMGATE_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\paramgate_gate_enforce.exe"
-$env:PARAMGATE_CANONICALIZE = "$PWD\cpp\gate\build\Release\paramgate_canonicalize.exe"
+$env:PRISMMANIFEST_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\prismmanifest_gate_enforce.exe"
+$env:PRISMMANIFEST_CANONICALIZE = "$PWD\cpp\gate\build\Release\prismmanifest_canonicalize.exe"
 
 python -m pytest -q
-python -c "from paramgate.cuda.parity_report import run_parity_proof; print(run_parity_proof(require_cuda=True))"
-paramgate-gate bench --packages 40 --require-cuda --no-latency --json-out reports/local_full_run_2026-08-09_002950/bench_cuda.json
-paramgate-gate bench-perf --out reports/local_full_run_2026-08-09_002950/perf --iterations 25
-paramgate-gate pilot-pack --out reports/local_full_run_2026-08-09_002950/pilot_pack --skip-llm
+python -c "from prismmanifest.cuda.parity_report import run_parity_proof; print(run_parity_proof(require_cuda=True))"
+prismmanifest-gate bench --packages 40 --require-cuda --no-latency --json-out reports/local_full_run_2026-08-09_002950/bench_cuda.json
+prismmanifest-gate bench-perf --out reports/local_full_run_2026-08-09_002950/perf --iterations 25
+prismmanifest-gate pilot-pack --out reports/local_full_run_2026-08-09_002950/pilot_pack --skip-llm
 ```
 
 ---

@@ -1,4 +1,4 @@
-#include "paramgate/canonicalize.hpp"
+#include "prismmanifest/canonicalize.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace paramgate {
+namespace prismmanifest {
 namespace {
 
 std::string strip_noise(std::string text) {
@@ -177,4 +177,4 @@ std::string format_fixed_from_micro(int64_t micro, int places) {
   return (neg ? "-" : "") + std::to_string(whole) + "." + frac_s;
 }
 
-}  // namespace paramgate
+}  // namespace prismmanifest

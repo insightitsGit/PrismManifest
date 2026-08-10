@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from paramgate.compliance.red_team import run_red_team
-from paramgate.compliance.signoff import generate_signoff, write_compliance_pack
-from paramgate.cuda.parity_report import run_parity_proof
+from prismmanifest.compliance.red_team import run_red_team
+from prismmanifest.compliance.signoff import generate_signoff, write_compliance_pack
+from prismmanifest.cuda.parity_report import run_parity_proof
 
 
 def test_red_team_blocks_security_cases():

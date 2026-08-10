@@ -1,9 +1,9 @@
-# ParamGate Test Results — Agent Handoff
+# PrismManifest Test Results — Agent Handoff
 
 | Field | Value |
 |-------|-------|
 | **When** | 2026-08-09 ~00:29 PDT |
-| **Run ID** | `PARAMGATE-LOCAL-FULL-2026-08-09_002950` |
+| **Run ID** | `PRISMMANIFEST-LOCAL-FULL-2026-08-09_002950` |
 | **Full report** | [`reports/FULL_LOCAL_RUN_2026-08-09.md`](../../reports/FULL_LOCAL_RUN_2026-08-09.md) |
 | **Artifacts** | [`reports/local_full_run_2026-08-09_002950/`](../../reports/local_full_run_2026-08-09_002950/) |
 | **Pytest** | **100 passed** (post prod-gaps slice) |
@@ -23,12 +23,12 @@
 ```powershell
 cd C:\code\CudaDesign
 . .\scripts\setup_cuda_env.ps1
-$env:PARAMGATE_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\paramgate_gate_enforce.exe"
-$env:PARAMGATE_CANONICALIZE = "$PWD\cpp\gate\build\Release\paramgate_canonicalize.exe"
+$env:PRISMMANIFEST_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\prismmanifest_gate_enforce.exe"
+$env:PRISMMANIFEST_CANONICALIZE = "$PWD\cpp\gate\build\Release\prismmanifest_canonicalize.exe"
 python -m pytest -q
-paramgate-gate bench --packages 40 --require-cuda --no-latency
-paramgate-gate bench-perf --out reports/perf
-paramgate-gate pilot-pack --out reports/pilot_pack --skip-llm
+prismmanifest-gate bench --packages 40 --require-cuda --no-latency
+prismmanifest-gate bench-perf --out reports/perf
+prismmanifest-gate pilot-pack --out reports/pilot_pack --skip-llm
 ```
 
 ---

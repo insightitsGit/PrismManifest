@@ -1,4 +1,4 @@
-# ParamGate Test Results — Agent Handoff (superseded)
+# PrismManifest Test Results — Agent Handoff (superseded)
 
 > **Superseded:** use [TEST_RESULTS_2026-08-09.md](./TEST_RESULTS_2026-08-09.md)  
 > Current baseline: **90 passed, 0 skipped**, CUDA **PASS**.
@@ -122,8 +122,8 @@
 
 | Test | Reason |
 |------|--------|
-| `test_cpp_rejects_unsigned_refuse_accepts_pass` | `paramgate_gate_enforce` not built |
-| `test_cpp_canonicalize_matches_python[...]` × 7 | `paramgate_canonicalize` not built |
+| `test_cpp_rejects_unsigned_refuse_accepts_pass` | `prismmanifest_gate_enforce` not built |
+| `test_cpp_canonicalize_matches_python[...]` × 7 | `prismmanifest_canonicalize` not built |
 
 **Unskip:**
 
@@ -139,8 +139,8 @@ python -m pytest -q tests/test_cpp_gate_enforce.py
 
 - Live **Azure Key Vault** wrap/unwrap (needs vault + Managed Identity / `az login`)
 - Real **Numba CUDA GPU** parity (`backend="cuda"`)
-- Full FinancePackBench **500-pack SLA** CLI (`paramgate-gate bench --packages 500`) — covered partially via smaller planted/kind tests
-- Full G4 adversarial suite report generation (`paramgate-gate g4-suite`)
+- Full FinancePackBench **500-pack SLA** CLI (`prismmanifest-gate bench --packages 500`) — covered partially via smaller planted/kind tests
+- Full G4 adversarial suite report generation (`prismmanifest-gate g4-suite`)
 
 ---
 
@@ -156,8 +156,8 @@ python -m pytest -v --tb=short   # detailed
 Optional production checks:
 
 ```powershell
-paramgate-gate latency --iterations 500
-paramgate-gate bench --packages 500
+prismmanifest-gate latency --iterations 500
+prismmanifest-gate bench --packages 500
 ```
 
 ---

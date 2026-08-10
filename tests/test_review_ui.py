@@ -5,13 +5,13 @@ from __future__ import annotations
 import urllib.parse
 import urllib.request
 
-from paramgate.audit.escalation import EscalationQueue
-from paramgate.gate import GateDecision, make_human_approval_token
-from paramgate.ingest.dual_ocr import DualOcrIngestor
-from paramgate.review_ui.app import ReviewApp, start_background_server
-from paramgate.schema import GateStatus
-from paramgate.spans.pointers import SpanPointer, SpanPointerExtraction
-from paramgate.verification.pipeline import ParamGatePipeline
+from prismmanifest.audit.escalation import EscalationQueue
+from prismmanifest.gate import GateDecision, make_human_approval_token
+from prismmanifest.ingest.dual_ocr import DualOcrIngestor
+from prismmanifest.review_ui.app import ReviewApp, start_background_server
+from prismmanifest.schema import GateStatus
+from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
+from prismmanifest.verification.pipeline import PrismManifestPipeline
 
 
 SAMPLE = """Form 1040 Tax Year 2024
@@ -22,7 +22,7 @@ Line 11 Adjusted gross income: $450,000.00
 
 def _enqueue_pwh(tmp_path, keyring):
     queue = EscalationQueue(tmp_path / "esc")
-    pipeline = ParamGatePipeline(keyring, escalation_queue=queue)
+    pipeline = PrismManifestPipeline(keyring, escalation_queue=queue)
     evidence = DualOcrIngestor().ingest_text_package(
         doc_id="t", pages=[SAMPLE], form_type="IRS_FORM_1040", tax_year=2024
     )

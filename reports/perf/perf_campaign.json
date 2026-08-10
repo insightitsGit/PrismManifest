@@ -1,6 +1,6 @@
 {
-  "campaign": "PARAMGATE-PERF-NEXT-2026-08-09",
-  "baseline_ref": "PARAMGATE-GPU-BASELINE-2026-08-09",
+  "campaign": "PRISMMANIFEST-PERF-NEXT-2026-08-09",
+  "baseline_ref": "PRISMMANIFEST-GPU-BASELINE-2026-08-09",
   "cuda_stages": {
     "status": "PASS",
     "fields": 1,
@@ -45,7 +45,7 @@
   },
   "cpp_breakdown": {
     "status": "PASS",
-    "binary": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+    "binary": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_gate_enforce.exe",
     "python_inprocess_enforce": {
       "n": 25,
       "p50_ms": 0.10429997928440571,

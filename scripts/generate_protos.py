@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Python gRPC stubs from proto/paramgate_gate.proto."""
+"""Generate Python gRPC stubs from proto/prismmanifest_gate.proto."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTO = ROOT / "proto" / "paramgate_gate.proto"
-OUT = ROOT / "paramgate" / "pb2"
+PROTO = ROOT / "proto" / "prismmanifest_gate.proto"
+OUT = ROOT / "prismmanifest" / "pb2"
 
 
 def main() -> int:
@@ -28,11 +28,11 @@ def main() -> int:
     subprocess.check_call(cmd)
 
     # Fix import style for package layout.
-    grpc_file = OUT / "paramgate_gate_pb2_grpc.py"
+    grpc_file = OUT / "prismmanifest_gate_pb2_grpc.py"
     text = grpc_file.read_text(encoding="utf-8")
     text = text.replace(
-        "import paramgate_gate_pb2 as paramgate__gate__pb2",
-        "from paramgate.pb2 import paramgate_gate_pb2 as paramgate__gate__pb2",
+        "import prismmanifest_gate_pb2 as prismmanifest__gate__pb2",
+        "from prismmanifest.pb2 import prismmanifest_gate_pb2 as prismmanifest__gate__pb2",
     )
     grpc_file.write_text(text, encoding="utf-8")
     print(f"generated stubs in {OUT}")

@@ -1,6 +1,6 @@
 # Azure ops: Key Vault + CMake/OpenSSL
 
-ParamGate’s production key path for this deployment is **Azure Key Vault** envelope wrap (not AWS). CMake and OpenSSL are **build tools** — install them on the Azure VM / DevOps agent that compiles `cpp/gate`, not inside Key Vault.
+PrismManifest’s production key path for this deployment is **Azure Key Vault** envelope wrap (not AWS). CMake and OpenSSL are **build tools** — install them on the Azure VM / DevOps agent that compiles `cpp/gate`, not inside Key Vault.
 
 ---
 
@@ -12,7 +12,7 @@ ParamGate’s production key path for this deployment is **Azure Key Vault** env
 # Example: RSA or AES key in Key Vault with wrap/unwrap
 az keyvault key create \
   --vault-name <your-vault> \
-  --name paramgate-wrap \
+  --name prismmanifest-wrap \
   --kty RSA \
   --size 2048 \
   --ops wrapKey unwrapKey
@@ -20,22 +20,22 @@ az keyvault key create \
 
 Key ID looks like:
 
-`https://<your-vault>.vault.azure.net/keys/paramgate-wrap/<version>`
+`https://<your-vault>.vault.azure.net/keys/prismmanifest-wrap/<version>`
 
-### Install SDK + generate ParamGate signing key
+### Install SDK + generate PrismManifest signing key
 
 ```powershell
 python -m pip install -e ".[kms-azure]"
 
 # Auth: az login, or Managed Identity on the VM / Container App
-$env:PARAMGATE_KMS_MODE = "azure"
-$env:PARAMGATE_AZURE_KEY_ID = "https://<vault>.vault.azure.net/keys/paramgate-wrap/<version>"
+$env:PRISMMANIFEST_KMS_MODE = "azure"
+$env:PRISMMANIFEST_AZURE_KEY_ID = "https://<vault>.vault.azure.net/keys/prismmanifest-wrap/<version>"
 
-paramgate-gate gen-kms-key `
+prismmanifest-gate gen-kms-key `
   --out .kms `
   --key-id kms-key-2026-prod-fin-01 `
   --mode azure `
-  --kms-key-id $env:PARAMGATE_AZURE_KEY_ID
+  --kms-key-id $env:PRISMMANIFEST_AZURE_KEY_ID
 ```
 
 Grant the identity **Key Vault Crypto User** (or custom wrap/unwrap) on that key.
@@ -43,8 +43,8 @@ Grant the identity **Key Vault Crypto User** (or custom wrap/unwrap) on that key
 ### Sign / verify in code
 
 ```python
-from paramgate.keys import resolve_signing_backend
-from paramgate.attestation import sign_manifest, verify_manifest
+from prismmanifest.keys import resolve_signing_backend
+from prismmanifest.attestation import sign_manifest, verify_manifest
 
 signer = resolve_signing_backend("kms://.kms", key_id="kms-key-2026-prod-fin-01")
 sign_manifest(manifest, signer)
@@ -66,7 +66,7 @@ sudo apt-get update
 sudo apt-get install -y cmake g++ libssl-dev pkg-config
 cmake -S cpp/gate -B cpp/gate/build
 cmake --build cpp/gate/build -j
-export PARAMGATE_GATE_ENFORCE=$PWD/cpp/gate/build/paramgate_gate_enforce
+export PRISMMANIFEST_GATE_ENFORCE=$PWD/cpp/gate/build/prismmanifest_gate_enforce
 python -m pytest -q tests/test_cpp_gate_enforce.py
 ```
 

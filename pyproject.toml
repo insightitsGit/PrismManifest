@@ -3,13 +3,38 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "paramgate"
-version = "0.2.3"
-description = "ParamGate: zero-trust tool-argument gate for deterministic AI tool execution"
+name = "prismmanifest"
+version = "0.3.0"
+description = "Zero-trust tool-argument gate for deterministic AI tool execution (signed ParameterManifest before Group 3 DAGs)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-authors = [{ name = "ParamGate / FinancePackBench" }]
+authors = [{ name = "PrismManifest / FinancePackBench contributors" }]
+keywords = [
+  "zero-trust",
+  "llm",
+  "ocr",
+  "tool-calling",
+  "parameter-manifest",
+  "finance",
+  "ed25519",
+  "cuda",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed",
+]
 dependencies = [
   "blake3>=0.4.1",
   "cryptography>=42.0.0",
@@ -25,6 +50,12 @@ dev = [
   "pytest>=8.0.0",
   "pytest-cov>=4.1.0",
   "grpcio-tools>=1.62.0",
+  "build>=1.2.0",
+  "twine>=5.0.0",
+]
+docs = [
+  "markdown>=3.5",
+  "fpdf2>=2.7.0",
 ]
 cuda = [
   "numba>=0.66.0",
@@ -32,7 +63,6 @@ cuda = [
   "nvidia-cuda-nvcc-cu12>=12.0",
   "nvidia-cuda-runtime-cu12>=12.0",
 ]
-# Default kms extra = Azure (this deployment)
 kms = [
   "azure-identity>=1.15.0",
   "azure-keyvault-keys>=4.8.0",
@@ -45,12 +75,25 @@ kms-aws = [
   "boto3>=1.34.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/insightitsGit/PrismManifest"
+Documentation = "https://github.com/insightitsGit/PrismManifest/tree/main/docs"
+Repository = "https://github.com/insightitsGit/PrismManifest"
+Issues = "https://github.com/insightitsGit/PrismManifest/issues"
+Changelog = "https://github.com/insightitsGit/PrismManifest/blob/main/CHANGELOG.md"
+
 [project.scripts]
-paramgate-gate = "paramgate.cli:main"
+prismmanifest-gate = "prismmanifest.cli:main"
+
+[tool.setuptools]
+include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["paramgate*"]
+include = ["prismmanifest*"]
+
+[tool.setuptools.package-data]
+prismmanifest = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

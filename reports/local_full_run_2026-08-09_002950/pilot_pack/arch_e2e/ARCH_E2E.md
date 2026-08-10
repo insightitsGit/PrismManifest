@@ -1,4 +1,4 @@
-# Architecture E2E — GPU-resident vs CPU ParamGate
+# Architecture E2E — GPU-resident vs CPU PrismManifest
 
 - used_gemini: `False`
 

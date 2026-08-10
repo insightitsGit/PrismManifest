@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from paramgate.canonicalize import (
+from prismmanifest.canonicalize import (
     blake3_digit_fingerprint,
     canonicalize_number,
     format_fixed,

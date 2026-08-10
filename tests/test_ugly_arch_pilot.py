@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from paramgate.bench.arch_e2e import run_arch_e2e
-from paramgate.bench.ugly_corpus import build_ugly_packs, materialize_ugly_corpus
+from prismmanifest.bench.arch_e2e import run_arch_e2e
+from prismmanifest.bench.ugly_corpus import build_ugly_packs, materialize_ugly_corpus
 
 
 def test_ugly_corpus_materializes(tmp_path: Path):

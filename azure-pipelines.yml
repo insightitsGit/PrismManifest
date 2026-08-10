@@ -1,4 +1,4 @@
-# Azure DevOps: ParamGate CI — Python tests + optional C++ gate build (CMake/OpenSSL)
+# Azure DevOps: PrismManifest CI — Python tests + optional C++ gate build (CMake/OpenSSL)
 trigger:
   - main
   - master
@@ -33,13 +33,13 @@ stages:
               sudo apt-get install -y cmake g++ libssl-dev pkg-config
               cmake -S cpp/gate -B cpp/gate/build
               cmake --build cpp/gate/build -j$(nproc)
-            displayName: Build paramgate_gate
+            displayName: Build prismmanifest_gate
           - task: UsePythonVersion@0
             inputs:
               versionSpec: "3.12"
           - script: |
               python -m pip install -e ".[dev]"
-              export PARAMGATE_GATE_ENFORCE="$PWD/cpp/gate/build/paramgate_gate_enforce"
-              export PARAMGATE_CANONICALIZE="$PWD/cpp/gate/build/paramgate_canonicalize"
+              export PRISMMANIFEST_GATE_ENFORCE="$PWD/cpp/gate/build/prismmanifest_gate_enforce"
+              export PRISMMANIFEST_CANONICALIZE="$PWD/cpp/gate/build/prismmanifest_canonicalize"
               python -m pytest -q tests/test_cpp_gate_enforce.py
             displayName: Unskip C++ gate tests

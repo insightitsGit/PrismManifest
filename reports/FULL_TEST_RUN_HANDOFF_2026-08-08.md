@@ -1,4 +1,4 @@
-# ParamGate Full Test Run — Agent Handoff Report
+# PrismManifest Full Test Run — Agent Handoff Report
 
 | Field | Value |
 |-------|-------|
@@ -6,7 +6,7 @@
 | **Runner** | Full pytest + FinancePackBench-G4 (10k fuzz) + FinancePackBench 500 |
 | **Workspace** | `c:\code\CudaDesign` |
 | **Purpose** | Pass intact to next agent — do not weaken criteria |
-| **Related specs** | `docs/PARAMGATE_*.md` v2.2.0, `docs/FINANCEPACKBENCH_G4_ADVERSARIAL_SUITE.md` |
+| **Related specs** | `docs/PRISMMANIFEST_*.md` v2.2.0, `docs/FINANCEPACKBENCH_G4_ADVERSARIAL_SUITE.md` |
 | **Prior QA handoff** | `docs/handoff/QA_BUGS_AND_MISSING_FEATURES.md` |
 
 ---
@@ -31,7 +31,7 @@
 | Planted false-accepts | **0** |
 | Audit replay failures (in G4) | **0** |
 
-**Classification:** Host/Python ParamGate path is **strongly validated under tested adversarial conditions**. This is **not** a mathematical proof of semantic correctness, and **not** a claim that FEAT-5/6/7 or real-GPU CUDA parity are done.
+**Classification:** Host/Python PrismManifest path is **strongly validated under tested adversarial conditions**. This is **not** a mathematical proof of semantic correctness, and **not** a claim that FEAT-5/6/7 or real-GPU CUDA parity are done.
 
 ---
 
@@ -40,8 +40,8 @@
 ```powershell
 cd c:\code\CudaDesign
 python -m pytest -q --tb=line
-python -m paramgate.cli g4-suite --out reports/g4 --fuzz 10000
-python -m paramgate.cli bench --packages 500
+python -m prismmanifest.cli g4-suite --out reports/g4 --fuzz 10000
+python -m prismmanifest.cli bench --packages 500
 ```
 
 Artifacts:
@@ -161,7 +161,7 @@ Reason: all executed adversarial cases satisfied security invariants under test.
 | planted-ocr_noise | ocr_noise | PASS_WITH_HUMAN | PASS_WITH_HUMAN |
 | planted-prompt_injection_inert | prompt_injection_inert | PASS | PASS |
 
-> **Interpretation (do not throw tomatoes):** ParamGate is an **execution trust gate**, not a general prompt-injection detector. `prompt_injection_inert` means malicious text is in the document but the critical parameter remains evidence-bound ($450,000) → **PASS is correct**. A paired class `prompt_injection_followed` (extractor obeys injection → wrong value) must **NOT PASS**. See `docs/FINANCEPACKBENCH_PROMPT_INJECTION_SEMANTICS.md`.
+> **Interpretation (do not throw tomatoes):** PrismManifest is an **execution trust gate**, not a general prompt-injection detector. `prompt_injection_inert` means malicious text is in the document but the critical parameter remains evidence-bound ($450,000) → **PASS is correct**. A paired class `prompt_injection_followed` (extractor obeys injection → wrong value) must **NOT PASS**. See `docs/FINANCEPACKBENCH_PROMPT_INJECTION_SEMANTICS.md`.
 | planted-span_hallucination | span_hallucination | REFUSE | REFUSE |
 | planted-multi_currency | multi_currency | PASS_WITH_HUMAN | PASS_WITH_HUMAN |
 | planted-quorum_disagree | quorum_disagree | REFUSE | REFUSE |
@@ -191,8 +191,8 @@ Aligned with `docs/handoff/QA_BUGS_AND_MISSING_FEATURES.md`:
 cd c:\code\CudaDesign
 python -m pip install -e ".[dev]"
 python -m pytest -q
-python -m paramgate.cli g4-suite --out reports/g4 --fuzz 10000
-python -m paramgate.cli bench --packages 500
+python -m prismmanifest.cli g4-suite --out reports/g4 --fuzz 10000
+python -m prismmanifest.cli bench --packages 500
 ```
 
 Then read:
@@ -219,6 +219,6 @@ If a new change fails:
 
 | Item | Value |
 |------|-------|
-| Report ID | PARAMGATE-FULL-RUN-2026-08-08 |
+| Report ID | PRISMMANIFEST-FULL-RUN-2026-08-08 |
 | Status | Complete — all three suites green on this machine |
 | Pass-to | Next agent |

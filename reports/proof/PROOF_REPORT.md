@@ -1,4 +1,4 @@
-# ParamGate Production Proof Report
+# PrismManifest Production Proof Report
 
 Generated: `1786245629` (unix)
 Python: `3.12.10`
@@ -46,8 +46,8 @@ Platform: `Windows-11-10.0.26200-SP0`
 ## How to reproduce
 
 ```
-paramgate-gate latency --iterations 200
-paramgate-gate bench --packages 100
-paramgate-gate bench-pdf --packages 20 --out .corpus/pdf
-paramgate-gate proof --out reports/proof
+prismmanifest-gate latency --iterations 200
+prismmanifest-gate bench --packages 100
+prismmanifest-gate bench-pdf --packages 20 --out .corpus/pdf
+prismmanifest-gate proof --out reports/proof
 ```

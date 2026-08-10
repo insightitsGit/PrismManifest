@@ -1,18 +1,18 @@
-#include "paramgate/manifest.hpp"
+#include "prismmanifest/manifest.hpp"
 
-#include "paramgate/flatbuffer_reader.hpp"
+#include "prismmanifest/flatbuffer_reader.hpp"
 
 #include <cmath>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
 
-#if defined(PARAMGATE_HAVE_OPENSSL)
+#if defined(PRISMMANIFEST_HAVE_OPENSSL)
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #endif
 
-namespace paramgate {
+namespace prismmanifest {
 namespace {
 
 std::string json_escape(const std::string& s) {
@@ -126,7 +126,7 @@ FieldClaimView decode_field(const fb::Table& t) {
   return f;
 }
 
-#if defined(PARAMGATE_HAVE_OPENSSL)
+#if defined(PRISMMANIFEST_HAVE_OPENSSL)
 bool verify_ed25519(const std::string& message, const std::vector<uint8_t>& signature,
                     const std::string& public_key_pem) {
   BIO* bio = BIO_new_mem_buf(public_key_pem.data(), static_cast<int>(public_key_pem.size()));
@@ -323,7 +323,7 @@ GateResult enforce_group3_boundary_flatbuffer(
     return GateResult{GateDecision::REJECT, GateStatus::REFUSE, "attestation failed: invalid signature_base64"};
   }
 
-#if defined(PARAMGATE_HAVE_OPENSSL)
+#if defined(PRISMMANIFEST_HAVE_OPENSSL)
   if (!verify_ed25519(message, sig, public_key_pem)) {
     return GateResult{GateDecision::REJECT, GateStatus::REFUSE, "attestation failed: bad Ed25519 signature"};
   }
@@ -332,7 +332,7 @@ GateResult enforce_group3_boundary_flatbuffer(
   (void)sig;
   (void)message;
   return GateResult{GateDecision::REJECT, GateStatus::REFUSE,
-                    "OpenSSL not available at build time (PARAMGATE_HAVE_OPENSSL undefined)"};
+                    "OpenSSL not available at build time (PRISMMANIFEST_HAVE_OPENSSL undefined)"};
 #endif
 
   if (!expected_dag_id.empty() && m.dag_id != expected_dag_id) {
@@ -357,4 +357,4 @@ GateResult enforce_group3_boundary_flatbuffer(
   return GateResult{GateDecision::ACCEPT, m.gate, "gate=PASS: execution allowed"};
 }
 
-}  // namespace paramgate
+}  // namespace prismmanifest

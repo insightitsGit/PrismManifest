@@ -1,5 +1,5 @@
-from paramgate.quorum import QuorumInputs, decide_gate_status, max_disagreement_micro
-from paramgate.schema import GateStatus
+from prismmanifest.quorum import QuorumInputs, decide_gate_status, max_disagreement_micro
+from prismmanifest.schema import GateStatus
 
 
 def test_pass_exact_agreement():

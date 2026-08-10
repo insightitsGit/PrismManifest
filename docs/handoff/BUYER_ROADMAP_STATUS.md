@@ -1,4 +1,4 @@
-# Buyer Roadmap Status — ParamGate
+# Buyer Roadmap Status — PrismManifest
 
 | Field | Value |
 |-------|-------|

@@ -1,6 +1,6 @@
-# ParamGate Pilot Pack
+# PrismManifest Pilot Pack
 
-- **pilot_id**: `PARAMGATE-PILOT-PACK-2026-08-09`
+- **pilot_id**: `PRISMMANIFEST-PILOT-PACK-2026-08-09`
 - **generated**: `2026-08-09T18:34:00.544938+00:00`
 - **elapsed_s**: 11.39
 
@@ -34,4 +34,4 @@
 
 ## Pilot claim (honest)
 
-ParamGate Python / C++ / CUDA **agree on gate decisions** under tested adversarial and synthetic ugly-document conditions. CUDA is advantageous for **batched SoA verification**; single-request C++ enforce cost is dominated by **process spawn** unless in-process/gRPC. Customer fax corpora and multi-model LLM studies remain the next expansion.
+PrismManifest Python / C++ / CUDA **agree on gate decisions** under tested adversarial and synthetic ugly-document conditions. CUDA is advantageous for **batched SoA verification**; single-request C++ enforce cost is dominated by **process spawn** unless in-process/gRPC. Customer fax corpora and multi-model LLM studies remain the next expansion.

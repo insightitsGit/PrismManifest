@@ -1,6 +1,6 @@
-from paramgate.anchors.ontology import AnchorCatalog
-from paramgate.anchors.parser import FormLayoutAnchorParser
-from paramgate.ingest.dual_ocr import DualOcrIngestor
+from prismmanifest.anchors.ontology import AnchorCatalog
+from prismmanifest.anchors.parser import FormLayoutAnchorParser
+from prismmanifest.ingest.dual_ocr import DualOcrIngestor
 
 
 SAMPLE_1040 = """Form 1040 U.S. Individual Income Tax Return Tax Year 2024

@@ -7,7 +7,7 @@
 | **C++ gate** | Built; tests unskipped |
 | **Azure KV** | Live ephemeral proof OK then RG deleted (no ongoing vault cost) |
 | **CUDA** | Real GPU parity **PASS**; warm/batch via `ResidentCudaVerifier` |
-| **Pilot pack** | `paramgate-gate pilot-pack` |
+| **Pilot pack** | `prismmanifest-gate pilot-pack` |
 
 ---
 
@@ -15,13 +15,13 @@
 
 | Gap | Status | Evidence |
 |-----|--------|----------|
-| 1. C++ gate green | **DONE** | `cpp/gate/build/Release/paramgate_gate_enforce.exe` + canonicalize; `tests/test_cpp_gate_enforce.py` 9 passed |
-| 2. Azure Key Vault live | **DONE (ephemeral)** | `scripts/azure_kv_ephemeral_proof.ps1` → `AZURE_KV_PROOF_OK kms_envelope:azure`; RG `paramgate-ephemeral-rg-*` deleted |
-| 3. PDF corpus + SLA | **DONE** | `paramgate-gate bench-pdf` / `proof` pdf_bench: 20 packs, FA=0, sla_pass |
+| 1. C++ gate green | **DONE** | `cpp/gate/build/Release/prismmanifest_gate_enforce.exe` + canonicalize; `tests/test_cpp_gate_enforce.py` 9 passed |
+| 2. Azure Key Vault live | **DONE (ephemeral)** | `scripts/azure_kv_ephemeral_proof.ps1` → `AZURE_KV_PROOF_OK kms_envelope:azure`; RG `prismmanifest-ephemeral-rg-*` deleted |
+| 3. PDF corpus + SLA | **DONE** | `prismmanifest-gate bench-pdf` / `proof` pdf_bench: 20 packs, FA=0, sla_pass |
 | 4. Real CUDA parity | **SKIP (no GPU)** | Honest SKIP — not counted as PASS; use `--require-cuda` on a GPU host |
 | 5. Latency SLO | **DONE** | p99 ≈ 0.3 ms ≪ 15 ms (`reports/compliance`, `reports/proof`) |
-| 6. Human review UI | **DONE** | `paramgate-gate review-ui --queue … --keys … --bind 127.0.0.1:8766` |
-| 7. Security/compliance pack | **DONE** | `paramgate-gate compliance` → sign-off ready YES (FAIL=0); red-team passed |
+| 6. Human review UI | **DONE** | `prismmanifest-gate review-ui --queue … --keys … --bind 127.0.0.1:8766` |
+| 7. Security/compliance pack | **DONE** | `prismmanifest-gate compliance` → sign-off ready YES (FAIL=0); red-team passed |
 
 ---
 
@@ -30,22 +30,22 @@
 ```powershell
 # C++ (OpenSSL Dev + CMake)
 powershell -File scripts/build_cpp_gate.ps1
-$env:PARAMGATE_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\paramgate_gate_enforce.exe"
-$env:PARAMGATE_CANONICALIZE = "$PWD\cpp\gate\build\Release\paramgate_canonicalize.exe"
+$env:PRISMMANIFEST_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\prismmanifest_gate_enforce.exe"
+$env:PRISMMANIFEST_CANONICALIZE = "$PWD\cpp\gate\build\Release\prismmanifest_canonicalize.exe"
 python -m pytest -q tests/test_cpp_gate_enforce.py
 
 # Full suite
 python -m pytest -q
 
 # Proof + compliance artifacts
-paramgate-gate proof --out reports/proof
-paramgate-gate compliance --out reports/compliance
+prismmanifest-gate proof --out reports/proof
+prismmanifest-gate compliance --out reports/compliance
 
 # Azure (creates then deletes RG — cost controlled)
 powershell -File scripts/azure_kv_ephemeral_proof.ps1
 
 # Review UI (stop when done — local only)
-paramgate-gate review-ui --queue .escalation --keys .keys --bind 127.0.0.1:8766
+prismmanifest-gate review-ui --queue .escalation --keys .keys --bind 127.0.0.1:8766
 ```
 
 ---

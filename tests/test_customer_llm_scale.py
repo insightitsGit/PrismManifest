@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from paramgate.bench.customer_corpus import run_customer_pdf_bench
-from paramgate.bench.llm_multimodel import expand_ugly_packs, run_llm_multimodel_bench
+from prismmanifest.bench.customer_corpus import run_customer_pdf_bench
+from prismmanifest.bench.llm_multimodel import expand_ugly_packs, run_llm_multimodel_bench
 
 
 def test_expand_ugly_packs():

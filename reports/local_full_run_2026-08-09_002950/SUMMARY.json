@@ -1,5 +1,5 @@
 {
-  "run_id": "PARAMGATE-LOCAL-FULL-2026-08-09_002950",
+  "run_id": "PRISMMANIFEST-LOCAL-FULL-2026-08-09_002950",
   "when": "2026-08-09T00:29:50-07:00",
   "llm": "skipped",
   "pytest_summary": "93 passed, 10 warnings in 4.35s",
@@ -29,7 +29,7 @@
     "batch_1024_cuda_fields_per_s": 638982
   },
   "pilot_pack": {
-    "pilot_id": "PARAMGATE-PILOT-PACK-2026-08-09",
+    "pilot_id": "PRISMMANIFEST-PILOT-PACK-2026-08-09",
     "pytest": {
       "exit_code": 0,
       "summary_line": "93 passed, 10 warnings in 4.48s"

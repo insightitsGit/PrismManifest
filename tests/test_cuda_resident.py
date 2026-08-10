@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from paramgate.cuda.device import cuda_available, parity_ok, verify_gate_device
-from paramgate.cuda.verify_core import GateVerifyInput, micro_fingerprint_prefix, verify_gate_host
+from prismmanifest.cuda.device import cuda_available, parity_ok, verify_gate_device
+from prismmanifest.cuda.verify_core import GateVerifyInput, micro_fingerprint_prefix, verify_gate_host
 
 
 pytestmark = pytest.mark.skipif(not cuda_available(), reason="real CUDA not available")
@@ -29,7 +29,7 @@ def _inp() -> GateVerifyInput:
 
 
 def test_resident_matches_host_and_device():
-    from paramgate.cuda.resident import ResidentCudaVerifier
+    from prismmanifest.cuda.resident import ResidentCudaVerifier
 
     inp = _inp()
     host = verify_gate_host(inp)

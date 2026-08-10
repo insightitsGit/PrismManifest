@@ -32,19 +32,19 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 cmake --build $Build --config Release
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$Env:PARAMGATE_GATE_ENFORCE = (Get-ChildItem -Recurse $Build -Filter "paramgate_gate_enforce*" |
+$Env:PRISMMANIFEST_GATE_ENFORCE = (Get-ChildItem -Recurse $Build -Filter "prismmanifest_gate_enforce*" |
     Where-Object { $_.Extension -in ".exe", "" } |
     Select-Object -First 1).FullName
-$Env:PARAMGATE_CANONICALIZE = (Get-ChildItem -Recurse $Build -Filter "paramgate_canonicalize*" |
+$Env:PRISMMANIFEST_CANONICALIZE = (Get-ChildItem -Recurse $Build -Filter "prismmanifest_canonicalize*" |
     Where-Object { $_.Extension -in ".exe", "" } |
     Select-Object -First 1).FullName
-$Dll = Get-ChildItem -Recurse $Build -Filter "paramgate_c.dll" | Select-Object -First 1
+$Dll = Get-ChildItem -Recurse $Build -Filter "prismmanifest_c.dll" | Select-Object -First 1
 if ($Dll) {
-  $Env:PARAMGATE_C_DLL = $Dll.FullName
-  Write-Host "PARAMGATE_C_DLL=$Env:PARAMGATE_C_DLL"
+  $Env:PRISMMANIFEST_C_DLL = $Dll.FullName
+  Write-Host "PRISMMANIFEST_C_DLL=$Env:PRISMMANIFEST_C_DLL"
 } else {
-  Write-Host "WARN: paramgate_c.dll not found (in-process bridge unavailable)"
+  Write-Host "WARN: prismmanifest_c.dll not found (in-process bridge unavailable)"
 }
 
 Write-Host "Built. Run: python -m pytest -q tests/test_cpp_gate_enforce.py"
-Write-Host "PARAMGATE_GATE_ENFORCE=$Env:PARAMGATE_GATE_ENFORCE"
+Write-Host "PRISMMANIFEST_GATE_ENFORCE=$Env:PRISMMANIFEST_GATE_ENFORCE"

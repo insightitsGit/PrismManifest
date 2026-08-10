@@ -1,16 +1,16 @@
 import pytest
 
-from paramgate.attestation import sign_manifest
-from paramgate.binary_codec import encode_manifest
-from paramgate.gate import (
+from prismmanifest.attestation import sign_manifest
+from prismmanifest.binary_codec import encode_manifest
+from prismmanifest.gate import (
     GateDecision,
     GateError,
     enforce_group3_boundary,
     make_human_approval_token,
     require_executable,
 )
-from paramgate.integrations import demo_capital_gains_dag, parameter_gated
-from paramgate.schema import GateStatus, ParameterManifest
+from prismmanifest.integrations import demo_capital_gains_dag, parameter_gated
+from prismmanifest.schema import GateStatus, ParameterManifest
 
 
 def test_gate_accepts_pass(sample_manifest, keyring):

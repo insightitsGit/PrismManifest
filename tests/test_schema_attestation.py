@@ -2,15 +2,15 @@ import base64
 
 import pytest
 
-from paramgate.attestation import (
+from prismmanifest.attestation import (
     AttestationError,
     KeyRing,
     canonical_signing_bytes,
     sign_manifest,
     verify_manifest,
 )
-from paramgate.binary_codec import decode_manifest, encode_manifest
-from paramgate.schema import GateStatus, ParameterManifest
+from prismmanifest.binary_codec import decode_manifest, encode_manifest
+from prismmanifest.schema import GateStatus, ParameterManifest
 
 
 def test_sign_and_verify(sample_manifest, keyring):

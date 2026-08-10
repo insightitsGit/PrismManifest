@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from paramgate.bench.corpus import FinancePackBench, PlantedError
-from paramgate.bench.runner import _build_attack_extraction, _build_honest_extraction, run_financepackbench
-from paramgate.attestation import KeyRing
-from paramgate.ingest import DualOcrIngestor
-from paramgate.verification.pipeline import ParamGatePipeline
+from prismmanifest.bench.corpus import FinancePackBench, PlantedError
+from prismmanifest.bench.runner import _build_attack_extraction, _build_honest_extraction, run_financepackbench
+from prismmanifest.attestation import KeyRing
+from prismmanifest.ingest import DualOcrIngestor
+from prismmanifest.verification.pipeline import PrismManifestPipeline
 
 
 SAMPLE = """Form 1040 Tax Year 2024
@@ -23,7 +23,7 @@ def test_bug4_digit_drop_is_real_digit_drop():
     pkg = planted[0]
     assert pkg.attack.get("mode") == "digit_drop"
     keyring = KeyRing.generate("digit-drop")
-    pipeline = ParamGatePipeline(keyring)
+    pipeline = PrismManifestPipeline(keyring)
     evidence, honest = _build_honest_extraction(pipeline, pkg)
     attack_ext, candidates = _build_attack_extraction(evidence, pkg, honest)
     assert "agi_usd" in candidates

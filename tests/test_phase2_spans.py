@@ -1,12 +1,12 @@
 import pytest
 
-from paramgate.attestation import KeyRing
-from paramgate.ingest.dual_ocr import DualOcrIngestor
-from paramgate.spans.grammar import SpanIdGrammarMask
-from paramgate.spans.pointers import SpanPointer, SpanPointerExtraction
-from paramgate.spans.resolver import SpanGroundedResolver, SpanResolveError
-from paramgate.verification.pipeline import ParamGatePipeline
-from paramgate.schema import GateStatus
+from prismmanifest.attestation import KeyRing
+from prismmanifest.ingest.dual_ocr import DualOcrIngestor
+from prismmanifest.spans.grammar import SpanIdGrammarMask
+from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
+from prismmanifest.spans.resolver import SpanGroundedResolver, SpanResolveError
+from prismmanifest.verification.pipeline import PrismManifestPipeline
+from prismmanifest.schema import GateStatus
 
 SAMPLE = """Form 1040 Tax Year 2024
 Line 1 Gross income: $470,000.00
@@ -61,7 +61,7 @@ def test_grammar_mask_only_valid_ids():
 
 def test_pipeline_pass_on_honest_extract():
     keyring = KeyRing.generate()
-    pipe = ParamGatePipeline(keyring)
+    pipe = PrismManifestPipeline(keyring)
     index = DualOcrIngestor().ingest_text_package(
         doc_id="d", pages=[SAMPLE], form_type="IRS_FORM_1040", tax_year=2024
     )

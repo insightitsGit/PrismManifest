@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from paramgate.bench.semantic_binding import run_semantic_binding_bench
+from prismmanifest.bench.semantic_binding import run_semantic_binding_bench
 
 
 def test_semantic_binding_no_false_accepts():

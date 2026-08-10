@@ -1,13 +1,13 @@
-#include "paramgate/gate.hpp"
+#include "prismmanifest/gate.hpp"
 
 #include <sstream>
 
-#if defined(PARAMGATE_HAVE_OPENSSL)
+#if defined(PRISMMANIFEST_HAVE_OPENSSL)
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #endif
 
-namespace paramgate {
+namespace prismmanifest {
 
 constexpr int64_t kImmaterialDisagreementMicro = 1000LL * 1000000LL;
 constexpr double kOcrFloor = 0.98;
@@ -30,7 +30,7 @@ GateStatus decide_gate_status(
   return GateStatus::PASS;
 }
 
-#if defined(PARAMGATE_HAVE_OPENSSL)
+#if defined(PRISMMANIFEST_HAVE_OPENSSL)
 
 static bool verify_ed25519(
     const std::string& message,
@@ -96,9 +96,9 @@ GateResult enforce_group3_boundary_openssl(
   return GateResult{
       GateDecision::REJECT,
       GateStatus::REFUSE,
-      "OpenSSL not available at build time (PARAMGATE_HAVE_OPENSSL undefined)"};
+      "OpenSSL not available at build time (PRISMMANIFEST_HAVE_OPENSSL undefined)"};
 }
 
 #endif
 
-}  // namespace paramgate
+}  // namespace prismmanifest

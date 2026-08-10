@@ -1,4 +1,4 @@
-# Ephemeral Azure Key Vault proof: create → wrap key → ParamGate sign → delete (cost control).
+# Ephemeral Azure Key Vault proof: create → wrap key → PrismManifest sign → delete (cost control).
 # Requires: az login, Contributor on subscription.
 # Usage: powershell -File scripts/azure_kv_ephemeral_proof.ps1
 
@@ -7,10 +7,10 @@ $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $Root
 
 $suffix = Get-Random -Maximum 99999
-$rg = "paramgate-ephemeral-rg-$suffix"
+$rg = "prismmanifest-ephemeral-rg-$suffix"
 $loc = "eastus"
 $vault = "pgkv$suffix"   # 3-24 chars, alphanumeric
-$keyName = "paramgate-wrap"
+$keyName = "prismmanifest-wrap"
 
 Write-Host "Creating ephemeral RG=$rg vault=$vault (will delete at end)"
 
@@ -26,14 +26,14 @@ $out = Join-Path $Root ".kms-azure-ephemeral"
 Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
-$env:PARAMGATE_KMS_MODE = "azure"
-$env:PARAMGATE_AZURE_KEY_ID = $keyId
-paramgate-gate gen-kms-key --out $out --key-id azure-ephemeral-1 --mode azure --kms-key-id $keyId
+$env:PRISMMANIFEST_KMS_MODE = "azure"
+$env:PRISMMANIFEST_AZURE_KEY_ID = $keyId
+prismmanifest-gate gen-kms-key --out $out --key-id azure-ephemeral-1 --mode azure --kms-key-id $keyId
 
 python -c @"
-from paramgate.keys import resolve_signing_backend
-from paramgate.attestation import sign_manifest, verify_manifest
-from paramgate.schema import ParameterManifest, QuorumProof, GateStatus
+from prismmanifest.keys import resolve_signing_backend
+from prismmanifest.attestation import sign_manifest, verify_manifest
+from prismmanifest.schema import ParameterManifest, QuorumProof, GateStatus
 b = resolve_signing_backend(r'$out', key_id='azure-ephemeral-1')
 m = ParameterManifest(dag_id='capital_gains_v3', dag_compatibility_hash='a'*64, fields=[], quorum=QuorumProof(1,0), gate=GateStatus.PASS)
 sign_manifest(m, b)

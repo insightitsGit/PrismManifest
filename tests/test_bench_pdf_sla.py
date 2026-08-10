@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from paramgate.bench.runner import run_financepackbench_pdf
-from paramgate.cli import main
+from prismmanifest.bench.runner import run_financepackbench_pdf
+from prismmanifest.cli import main
 
 
 def test_run_financepackbench_pdf_planted_zero_fa(tmp_path):

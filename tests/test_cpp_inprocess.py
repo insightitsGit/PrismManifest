@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from paramgate.attestation import KeyRing, sign_manifest
-from paramgate.bench.latency import _sample_signed_manifest
-from paramgate.binary_codec import encode_manifest
-from paramgate.cpp_bridge import (
+from prismmanifest.attestation import KeyRing, sign_manifest
+from prismmanifest.bench.latency import _sample_signed_manifest
+from prismmanifest.binary_codec import encode_manifest
+from prismmanifest.cpp_bridge import (
     bridge_status,
     cpp_canonical_signing_sha256,
     cpp_inprocess_available,
@@ -15,8 +15,8 @@ from paramgate.cpp_bridge import (
     enforce_fb_inprocess,
     python_canonical_signing_sha256,
 )
-from paramgate.gate import enforce_group3_boundary
-@pytest.mark.skipif(not cpp_inprocess_available(), reason="paramgate_c.dll not built")
+from prismmanifest.gate import enforce_group3_boundary
+@pytest.mark.skipif(not cpp_inprocess_available(), reason="prismmanifest_c.dll not built")
 def test_inprocess_accept_matches_python():
     keyring = KeyRing.generate(key_id="ip-test")
     m, fb = _sample_signed_manifest(keyring)
@@ -27,7 +27,7 @@ def test_inprocess_accept_matches_python():
     assert cpp.code == decision_code_from_python(py)
 
 
-@pytest.mark.skipif(not cpp_inprocess_available(), reason="paramgate_c.dll not built")
+@pytest.mark.skipif(not cpp_inprocess_available(), reason="prismmanifest_c.dll not built")
 def test_signing_hash_parity():
     keyring = KeyRing.generate(key_id="ip-hash")
     m, fb = _sample_signed_manifest(keyring)

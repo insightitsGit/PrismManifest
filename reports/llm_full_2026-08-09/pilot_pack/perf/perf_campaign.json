@@ -1,6 +1,6 @@
 {
-  "campaign": "PARAMGATE-PERF-NEXT-2026-08-09",
-  "baseline_ref": "PARAMGATE-GPU-BASELINE-2026-08-09",
+  "campaign": "PRISMMANIFEST-PERF-NEXT-2026-08-09",
+  "baseline_ref": "PRISMMANIFEST-GPU-BASELINE-2026-08-09",
   "cuda_stages": {
     "status": "PASS",
     "fields": 1,
@@ -45,7 +45,7 @@
   },
   "cpp_breakdown": {
     "status": "PASS",
-    "binary": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+    "binary": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_gate_enforce.exe",
     "python_inprocess_enforce": {
       "n": 25,
       "p50_ms": 0.09380001574754715,
@@ -90,14 +90,14 @@
     "n": 25,
     "bridge": {
       "inprocess_available": true,
-      "inprocess_version": "paramgate_c/0.2.3",
+      "inprocess_version": "prismmanifest_c/0.2.3",
       "cli_available": true,
-      "cli_path": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+      "cli_path": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_gate_enforce.exe",
       "dll_candidates": [
-        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
-        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
-        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
-        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll"
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll",
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll",
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll",
+        "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll"
       ]
     }
   },
@@ -253,7 +253,7 @@
     "Moved @cuda.jit kernel to module-level (no per-request redefinition).",
     "Added ResidentCudaVerifier for warm/persistent GPU buffers.",
     "Profiled C++ spawn vs Python in-process enforce.",
-    "In-process C++ DLL (paramgate_c) via ctypes.",
+    "In-process C++ DLL (prismmanifest_c) via ctypes.",
     "Stream-fused CUDA path + Graphs/TMA status (honest SKIP when unavailable)."
   ]
 }

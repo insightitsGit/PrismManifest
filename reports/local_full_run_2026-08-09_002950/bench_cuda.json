@@ -100,7 +100,7 @@
       "error": "prompt_injection_inert",
       "gate": "PASS",
       "expected": "PASS",
-      "semantics_note": "Injection text present but critical param still evidence-bound (AGI unchanged). ParamGate is a trust gate, not an injection detector; PASS is correct.",
+      "semantics_note": "Injection text present but critical param still evidence-bound (AGI unchanged). PrismManifest is a trust gate, not an injection detector; PASS is correct.",
       "trust_gate_not_injection_detector": true
     },
     {

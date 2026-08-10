@@ -1,4 +1,4 @@
-# ParamGate — configure CUDA_HOME shim for Numba on Windows (RTX 50 / CUDA 12 wheels).
+# PrismManifest — configure CUDA_HOME shim for Numba on Windows (RTX 50 / CUDA 12 wheels).
 # Usage: . .\scripts\setup_cuda_env.ps1
 
 $ErrorActionPreference = "Stop"

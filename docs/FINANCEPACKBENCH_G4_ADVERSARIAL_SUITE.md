@@ -159,7 +159,7 @@ The test passes only when the security invariant is satisfied.
 
 Implement ALL of the following (G4-001 through G4 property/performance/AB sections as specified in the source prompt §4–§47).
 
-See executable suite: `tests/g4_adversarial/` and runner `paramgate-gate g4-suite`.
+See executable suite: `tests/g4_adversarial/` and runner `prismmanifest-gate g4-suite`.
 
 ---
 
@@ -244,14 +244,14 @@ The strongest valid conclusion is:
 | Item | Value |
 |------|-------|
 | Suite ID | FinancePackBench-G4 |
-| Related | ParamGate System Design v2.2.0, Implementation Plan v2.2.0 |
+| Related | PrismManifest System Design v2.2.0, Implementation Plan v2.2.0 |
 | Relatedness | **CONFIRMED** — Group 4a–4d, PASS/PASS_WITH_HUMAN/REFUSE, Parameter Manifest, Group 3 gate, FinancePackBench |
 | Spec (this file) | Adversarial philosophy + acceptance criteria |
-| Executable harness | `paramgate/bench/g4_suite/` |
+| Executable harness | `prismmanifest/bench/g4_suite/` |
 | Pytest entry | `tests/g4_adversarial/test_g4_suite.py` |
-| CLI | `python -m paramgate.cli g4-suite --out reports/g4` |
+| CLI | `python -m prismmanifest.cli g4-suite --out reports/g4` |
 | Latest report | `reports/g4/G4_ADVERSARIAL_REPORT.md` |
 
 ### Relatedness verdict
 
-This suite is **directly related** to ParamGate. It targets the same Group 4 verification boundary, gate statuses, manifest attestation, and Group 3 non-execution invariant defined in the v2.2.0 specs. It was saved and run against the live implementation without weakening criteria.
+This suite is **directly related** to PrismManifest. It targets the same Group 4 verification boundary, gate statuses, manifest attestation, and Group 3 non-execution invariant defined in the v2.2.0 specs. It was saved and run against the live implementation without weakening criteria.

@@ -1,4 +1,4 @@
-# ParamGate Compliance Sign-off
+# PrismManifest Compliance Sign-off
 
 Generated (UTC): `2026-08-09T03:20:29.517737+00:00`
 
@@ -13,24 +13,24 @@ Counts: PASS=8 FAIL=0 SKIP=2
 | Replay (second present rejected) | **PASS** | GateError:replay rejected: attestation signature already consumed |
 | Planted false-accept rate FA=0 | **PASS** | red_team FA=0/11; bench FA=0/11 |
 | Host gate latency SLO (p99 ≤ 15.0 ms) | **PASS** | p50=0.144ms p99=0.316ms |
-| C++ gate binary present (paramgate_gate_enforce) | **PASS** | C:\code\CudaDesign\cpp\gate\build\Release\paramgate_gate_enforce.exe |
-| Azure Key Vault configured | **SKIP** | Azure Key Vault not configured (set PARAMGATE_AZURE_KEY_ID / PARAMGATE_KMS_MODE=azure) |
+| C++ gate binary present (prismmanifest_gate_enforce) | **PASS** | C:\code\CudaDesign\cpp\gate\build\Release\prismmanifest_gate_enforce.exe |
+| Azure Key Vault configured | **SKIP** | Azure Key Vault not configured (set PRISMMANIFEST_AZURE_KEY_ID / PRISMMANIFEST_KMS_MODE=azure) |
 | CUDA host↔device parity (real GPU) | **SKIP** | SKIP: real CUDA not available — cuda_sim is predicate self-check only, not host↔GPU parity proof |
 | Hallucinated Span | **PASS** | planted-span_hallucination:REFUSE; extra-hallucinated-span:REFUSE |
 | Material Quorum Disagree | **PASS** | planted-quorum_disagree:REFUSE; extra-material-quorum-disagree:REFUSE |
 
 ## Commands
 
-- `attestation`: `paramgate-gate compliance`
-- `stale_skew`: `paramgate-gate compliance`
-- `replay`: `paramgate-gate compliance`
-- `planted_fa_zero`: `paramgate-gate bench --packages 30`
-- `latency_slo`: `paramgate-gate latency --iterations 500`
+- `attestation`: `prismmanifest-gate compliance`
+- `stale_skew`: `prismmanifest-gate compliance`
+- `replay`: `prismmanifest-gate compliance`
+- `planted_fa_zero`: `prismmanifest-gate bench --packages 30`
+- `latency_slo`: `prismmanifest-gate latency --iterations 500`
 - `cpp_gate_binary`: `powershell -File scripts/build_cpp_gate.ps1`
-- `azure_kv`: `paramgate-gate gen-kms-key --out .kms --mode azure --kms-key-id $env:PARAMGATE_AZURE_KEY_ID`
-- `cuda`: `paramgate-gate bench --require-cuda --packages 50`
-- `hallucinated_span`: `paramgate-gate compliance`
-- `material_quorum_disagree`: `paramgate-gate compliance`
+- `azure_kv`: `prismmanifest-gate gen-kms-key --out .kms --mode azure --kms-key-id $env:PRISMMANIFEST_AZURE_KEY_ID`
+- `cuda`: `prismmanifest-gate bench --require-cuda --packages 50`
+- `hallucinated_span`: `prismmanifest-gate compliance`
+- `material_quorum_disagree`: `prismmanifest-gate compliance`
 
 ## Policy notes
 

@@ -1,18 +1,18 @@
-from paramgate.attestation import KeyRing
-from paramgate.audit.escalation import EscalationQueue
-from paramgate.audit.replay import replay_receipt
-from paramgate.audit.store import AuditStore
-from paramgate.bench.runner import run_financepackbench
-from paramgate.gate import GateDecision, enforce_group3_boundary
-from paramgate.ingest.dual_ocr import DualOcrIngestor
-from paramgate.schema import GateStatus
-from paramgate.spans.pointers import SpanPointer, SpanPointerExtraction
-from paramgate.verification.pipeline import ParamGatePipeline
+from prismmanifest.attestation import KeyRing
+from prismmanifest.audit.escalation import EscalationQueue
+from prismmanifest.audit.replay import replay_receipt
+from prismmanifest.audit.store import AuditStore
+from prismmanifest.bench.runner import run_financepackbench
+from prismmanifest.gate import GateDecision, enforce_group3_boundary
+from prismmanifest.ingest.dual_ocr import DualOcrIngestor
+from prismmanifest.schema import GateStatus
+from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
+from prismmanifest.verification.pipeline import PrismManifestPipeline
 
 
 def test_audit_store_and_replay(tmp_path):
     keyring = KeyRing.generate()
-    pipe = ParamGatePipeline(keyring)
+    pipe = PrismManifestPipeline(keyring)
     pages = [
         "Form 1040 Tax Year 2024\nLine 11 Adjusted gross income: $450,000.00\nLine 1 Gross income: $470,000.00\n"
     ]
@@ -50,7 +50,7 @@ def test_audit_store_and_replay(tmp_path):
 
 def test_escalation_queue(tmp_path):
     keyring = KeyRing.generate()
-    pipe = ParamGatePipeline(keyring)
+    pipe = PrismManifestPipeline(keyring)
     pages = [
         "Form 1040 Tax Year 2024\nLine 11 Adjusted gross income: $450,000.00\nPrevious year's income: $45,000.00\n"
     ]

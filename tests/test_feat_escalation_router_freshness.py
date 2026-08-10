@@ -6,18 +6,18 @@ import time
 
 import pytest
 
-from paramgate.attestation import sign_manifest
-from paramgate.audit.escalation import EscalationQueue
-from paramgate.gate import (
+from prismmanifest.attestation import sign_manifest
+from prismmanifest.audit.escalation import EscalationQueue
+from prismmanifest.gate import (
     GateDecision,
     GateError,
     ReplayGuard,
     enforce_group3_boundary,
 )
-from paramgate.router import DocumentPackage, IntentRouter
-from paramgate.schema import GateStatus
-from paramgate.spans.pointers import SpanPointer, SpanPointerExtraction
-from paramgate.verification.pipeline import ParamGatePipeline
+from prismmanifest.router import DocumentPackage, IntentRouter
+from prismmanifest.schema import GateStatus
+from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
+from prismmanifest.verification.pipeline import PrismManifestPipeline
 
 SAMPLE = """Form 1040 Tax Year 2024
 Line 1 Gross income: $470,000.00
@@ -28,11 +28,11 @@ Previous year's income: $45,000.00
 
 def test_feat2_auto_enqueue_pass_with_human(tmp_path, keyring):
     queue = EscalationQueue(tmp_path / "esc")
-    pipeline = ParamGatePipeline(keyring, escalation_queue=queue)
+    pipeline = PrismManifestPipeline(keyring, escalation_queue=queue)
     # Force immaterial disagreement → PASS_WITH_HUMAN
     index_pages = [SAMPLE]
     # Build via run_on_pages with candidate disagreement <$1k
-    from paramgate.ingest import DualOcrIngestor
+    from prismmanifest.ingest import DualOcrIngestor
 
     evidence = DualOcrIngestor().ingest_text_package(
         doc_id="t", pages=index_pages, form_type="IRS_FORM_1040", tax_year=2024

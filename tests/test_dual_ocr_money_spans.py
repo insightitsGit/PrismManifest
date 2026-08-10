@@ -1,6 +1,6 @@
 """Regression: dual-OCR must not emit junk FORM/TAX_YEAR/LINE money spans."""
 
-from paramgate.ingest import DualOcrIngestor
+from prismmanifest.ingest import DualOcrIngestor
 
 SAMPLE_1040 = (
     "Form 1040 Tax Year 2024\n"

@@ -1,12 +1,12 @@
-#include "paramgate/c_api.h"
+#include "prismmanifest/c_api.h"
 
-#include "paramgate/manifest.hpp"
+#include "prismmanifest/manifest.hpp"
 
 #include <cstring>
 #include <stdexcept>
 #include <string>
 
-#if defined(PARAMGATE_HAVE_OPENSSL)
+#if defined(PRISMMANIFEST_HAVE_OPENSSL)
 #include <openssl/sha.h>
 #endif
 
@@ -24,7 +24,7 @@ void copy_msg(char* out, size_t cap, const std::string& msg) {
 
 extern "C" {
 
-PARAMGATE_C_API int paramgate_enforce_fb(
+PRISMMANIFEST_C_API int prismmanifest_enforce_fb(
     const uint8_t* manifest_fb,
     size_t manifest_size,
     const char* public_key_pem,
@@ -41,7 +41,7 @@ PARAMGATE_C_API int paramgate_enforce_fb(
     std::string pem(public_key_pem);
     std::string key_id = expected_key_id ? expected_key_id : "";
     std::string dag_id = expected_dag_id ? expected_dag_id : "";
-    auto result = paramgate::enforce_group3_boundary_flatbuffer(
+    auto result = prismmanifest::enforce_group3_boundary_flatbuffer(
         manifest_fb,
         manifest_size,
         pem,
@@ -50,10 +50,10 @@ PARAMGATE_C_API int paramgate_enforce_fb(
         "",
         allow_pass_with_human != 0);
     copy_msg(message_out, message_cap, result.message);
-    if (result.decision == paramgate::GateDecision::ACCEPT) {
+    if (result.decision == prismmanifest::GateDecision::ACCEPT) {
       return 0;
     }
-    if (result.decision == paramgate::GateDecision::ACCEPT_PENDING_HUMAN) {
+    if (result.decision == prismmanifest::GateDecision::ACCEPT_PENDING_HUMAN) {
       return 2;
     }
     return 1;
@@ -63,19 +63,19 @@ PARAMGATE_C_API int paramgate_enforce_fb(
   }
 }
 
-PARAMGATE_C_API int paramgate_canonical_signing_sha256(
+PRISMMANIFEST_C_API int prismmanifest_canonical_signing_sha256(
     const uint8_t* manifest_fb,
     size_t manifest_size,
     uint8_t out_hash32[32]) {
   if (!manifest_fb || manifest_size == 0 || !out_hash32) {
     return 1;
   }
-#if !defined(PARAMGATE_HAVE_OPENSSL)
+#if !defined(PRISMMANIFEST_HAVE_OPENSSL)
   return 1;
 #else
   try {
-    auto decoded = paramgate::decode_parameter_manifest(manifest_fb, manifest_size);
-    std::string canon = paramgate::canonical_signing_json(decoded);
+    auto decoded = prismmanifest::decode_parameter_manifest(manifest_fb, manifest_size);
+    std::string canon = prismmanifest::canonical_signing_json(decoded);
     SHA256(
         reinterpret_cast<const unsigned char*>(canon.data()),
         canon.size(),
@@ -87,8 +87,8 @@ PARAMGATE_C_API int paramgate_canonical_signing_sha256(
 #endif
 }
 
-PARAMGATE_C_API const char* paramgate_c_version(void) {
-  return "paramgate_c/0.2.3";
+PRISMMANIFEST_C_API const char* prismmanifest_c_version(void) {
+  return "prismmanifest_c/0.2.3";
 }
 
 }  // extern "C"

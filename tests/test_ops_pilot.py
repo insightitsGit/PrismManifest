@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from paramgate.ops.idempotency import IdempotencyConflict, IdempotencyStore
-from paramgate.ops.metrics import MetricsRegistry
-from paramgate.ops.rbac import AuthorizationError, Role, authorize
-from paramgate.ops.timeouts import OperationTimeout, run_with_timeout
+from prismmanifest.ops.idempotency import IdempotencyConflict, IdempotencyStore
+from prismmanifest.ops.metrics import MetricsRegistry
+from prismmanifest.ops.rbac import AuthorizationError, Role, authorize
+from prismmanifest.ops.timeouts import OperationTimeout, run_with_timeout
 
 
 def test_rbac_operator_can_enforce_not_rotate():

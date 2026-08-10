@@ -21,9 +21,9 @@
 
 | Resource | State |
 |----------|--------|
-| Ephemeral key `paramgate-gemini-ephemeral-20260809112929` | **Deleted** |
+| Ephemeral key `prismmanifest-gemini-ephemeral-20260809112929` | **Deleted** |
 | Remaining GCP API keys | Only `InsightITS-Website-Chat-v2` (untouched) |
-| Azure `paramgate*` / `*ephemeral*` resource groups | **NONE** |
-| Process env `PARAMGATE_GEMINI_API_KEY` | **Cleared** |
+| Azure `prismmanifest*` / `*ephemeral*` resource groups | **NONE** |
+| Process env `PRISMMANIFEST_GEMINI_API_KEY` | **Cleared** |
 
 The prior chat key from earlier sessions was already gone. A **new** ephemeral key was created for this run and removed afterward.

@@ -19,14 +19,14 @@
   "elapsed_s": 2.290266500087455,
   "bridge": {
     "inprocess_available": true,
-    "inprocess_version": "paramgate_c/0.2.3",
+    "inprocess_version": "prismmanifest_c/0.2.3",
     "cli_available": true,
-    "cli_path": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+    "cli_path": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_gate_enforce.exe",
     "dll_candidates": [
-      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
-      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
-      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll",
-      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_c.dll"
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll",
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll",
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll",
+      "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_c.dll"
     ]
   }
 }

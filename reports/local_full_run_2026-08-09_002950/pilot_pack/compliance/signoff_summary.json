@@ -12,70 +12,70 @@
       "title": "Attestation (unsigned / wrong-key blocked)",
       "status": "PASS",
       "evidence": "unsigned=True; wrong_key=True",
-      "command": "paramgate-gate compliance"
+      "command": "prismmanifest-gate compliance"
     },
     {
       "id": "stale_skew",
       "title": "Freshness (stale skew rejected)",
       "status": "PASS",
       "evidence": "GateError:attestation freshness failed: signed_at skew 10000s exceeds max_skew_seconds=300",
-      "command": "paramgate-gate compliance"
+      "command": "prismmanifest-gate compliance"
     },
     {
       "id": "replay",
       "title": "Replay (second present rejected)",
       "status": "PASS",
       "evidence": "GateError:replay rejected: attestation signature already consumed",
-      "command": "paramgate-gate compliance"
+      "command": "prismmanifest-gate compliance"
     },
     {
       "id": "planted_fa_zero",
       "title": "Planted false-accept rate FA=0",
       "status": "PASS",
       "evidence": "red_team FA=0/11; bench FA=0/11",
-      "command": "paramgate-gate bench --packages 30"
+      "command": "prismmanifest-gate bench --packages 30"
     },
     {
       "id": "latency_slo",
       "title": "Host gate latency SLO (p99 \u2264 15.0 ms)",
       "status": "PASS",
       "evidence": "p50=0.127ms p99=0.225ms",
-      "command": "paramgate-gate latency --iterations 500"
+      "command": "prismmanifest-gate latency --iterations 500"
     },
     {
       "id": "cpp_gate_binary",
-      "title": "C++ gate binary present (paramgate_gate_enforce)",
+      "title": "C++ gate binary present (prismmanifest_gate_enforce)",
       "status": "PASS",
-      "evidence": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\paramgate_gate_enforce.exe",
+      "evidence": "C:\\code\\CudaDesign\\cpp\\gate\\build\\Release\\prismmanifest_gate_enforce.exe",
       "command": "powershell -File scripts/build_cpp_gate.ps1"
     },
     {
       "id": "azure_kv",
       "title": "Azure Key Vault configured",
       "status": "SKIP",
-      "evidence": "Azure Key Vault not configured (set PARAMGATE_AZURE_KEY_ID / PARAMGATE_KMS_MODE=azure)",
-      "command": "paramgate-gate gen-kms-key --out .kms --mode azure --kms-key-id $env:PARAMGATE_AZURE_KEY_ID"
+      "evidence": "Azure Key Vault not configured (set PRISMMANIFEST_AZURE_KEY_ID / PRISMMANIFEST_KMS_MODE=azure)",
+      "command": "prismmanifest-gate gen-kms-key --out .kms --mode azure --kms-key-id $env:PRISMMANIFEST_AZURE_KEY_ID"
     },
     {
       "id": "cuda",
       "title": "CUDA host\u2194device parity (real GPU)",
       "status": "PASS",
       "evidence": "PASS: host\u2194cuda parity on 3 cases",
-      "command": "paramgate-gate bench --require-cuda --packages 50"
+      "command": "prismmanifest-gate bench --require-cuda --packages 50"
     },
     {
       "id": "hallucinated_span",
       "title": "Hallucinated Span",
       "status": "PASS",
       "evidence": "planted-span_hallucination:REFUSE; extra-hallucinated-span:REFUSE",
-      "command": "paramgate-gate compliance"
+      "command": "prismmanifest-gate compliance"
     },
     {
       "id": "material_quorum_disagree",
       "title": "Material Quorum Disagree",
       "status": "PASS",
       "evidence": "planted-quorum_disagree:REFUSE; extra-material-quorum-disagree:REFUSE",
-      "command": "paramgate-gate compliance"
+      "command": "prismmanifest-gate compliance"
     }
   ],
   "cuda_parity": {

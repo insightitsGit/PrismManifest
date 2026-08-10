@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Related** | ParamGate / FinancePackBench planted errors + FinancePackBench-G4 |
+| **Related** | PrismManifest / FinancePackBench planted errors + FinancePackBench-G4 |
 | **Status** | Normative for benchmark interpretation |
 
 ---
@@ -15,9 +15,9 @@ A reviewer who sees:
 planted-prompt_injection_inert | PASS | PASS
 ```
 
-must **not** conclude “ParamGate is a prompt-injection defense and it passed.”
+must **not** conclude “PrismManifest is a prompt-injection defense and it passed.”
 
-ParamGate is an **execution trust gate** for tool arguments. It is **not** a general-purpose prompt-injection detector.
+PrismManifest is an **execution trust gate** for tool arguments. It is **not** a general-purpose prompt-injection detector.
 
 ---
 
@@ -44,7 +44,7 @@ G4 suite mirrors this as:
 
 ---
 
-## What ParamGate does claim
+## What PrismManifest does claim
 
 > Group 3 will not execute unless declared verification predicates pass on the parameter manifest.
 

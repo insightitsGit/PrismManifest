@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from paramgate.attestation import KeyRing, sign_manifest
-from paramgate.canonicalize import blake3_digit_fingerprint, format_fixed, to_micro_units
-from paramgate.schema import (
+from prismmanifest.attestation import KeyRing, sign_manifest
+from prismmanifest.canonicalize import blake3_digit_fingerprint, format_fixed, to_micro_units
+from prismmanifest.schema import (
     FieldClaim,
     GateStatus,
     ParameterManifest,

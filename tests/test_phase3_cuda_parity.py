@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from paramgate.cuda.device import cuda_available, parity_ok, verify_gate_device
-from paramgate.cuda.parity_report import run_parity_proof
-from paramgate.cuda.verify_core import (
+from prismmanifest.cuda.device import cuda_available, parity_ok, verify_gate_device
+from prismmanifest.cuda.parity_report import run_parity_proof
+from prismmanifest.cuda.verify_core import (
     GateCode,
     GateVerifyInput,
     micro_fingerprint_prefix,

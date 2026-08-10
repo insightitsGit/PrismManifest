@@ -1,7 +1,7 @@
-// ParamGate Phase 3 — BLAKE3 digit-fingerprint search kernel (experimental)
-// Build with: nvcc -O3 -shared -Xcompiler -fPIC digit_fingerprint.cu -o libparamgate_cuda.so
+// PrismManifest Phase 3 — BLAKE3 digit-fingerprint search kernel (experimental)
+// Build with: nvcc -O3 -shared -Xcompiler -fPIC digit_fingerprint.cu -o libprismmanifest_cuda.so
 //
-// Parity invariant: must match paramgate.cuda.verify_core.verify_gate_host decisions.
+// Parity invariant: must match prismmanifest.cuda.verify_core.verify_gate_host decisions.
 
 #include <cstdint>
 #include <cuda_runtime.h>
@@ -9,7 +9,7 @@
 static constexpr int64_t kImmaterialMicro = 1000LL * 1000000LL;
 static constexpr double kOcrFloor = 0.98;
 
-extern "C" __global__ void paramgate_field_gate_kernel(
+extern "C" __global__ void prismmanifest_field_gate_kernel(
     const int64_t* __restrict__ disagreement_micro,
     const double* __restrict__ ocr_confidence,
     const uint8_t* __restrict__ span_grounded,

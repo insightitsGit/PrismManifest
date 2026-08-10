@@ -6,24 +6,24 @@ from pathlib import Path
 
 import pytest
 
-from paramgate.attestation import KeyRing, sign_manifest, verify_manifest
-from paramgate.bench.corpus import FinancePackBench, PackageKind
-from paramgate.bench.field_schemas import schema_for
-from paramgate.bench.latency import HOST_GATE_P99_SLO_MS, measure_host_gate_latency
-from paramgate.bench.pdf_corpus import materialize_pdf_corpus, pages_to_pdf_bytes
-from paramgate.bench.runner import run_financepackbench
-from paramgate.gate import enforce_group3_boundary, GateDecision
-from paramgate.ingest.dual_ocr import DualOcrIngestor
-from paramgate.keys import (
+from prismmanifest.attestation import KeyRing, sign_manifest, verify_manifest
+from prismmanifest.bench.corpus import FinancePackBench, PackageKind
+from prismmanifest.bench.field_schemas import schema_for
+from prismmanifest.bench.latency import HOST_GATE_P99_SLO_MS, measure_host_gate_latency
+from prismmanifest.bench.pdf_corpus import materialize_pdf_corpus, pages_to_pdf_bytes
+from prismmanifest.bench.runner import run_financepackbench
+from prismmanifest.gate import enforce_group3_boundary, GateDecision
+from prismmanifest.ingest.dual_ocr import DualOcrIngestor
+from prismmanifest.keys import (
     KeyRegistry,
     KmsEnvelopeBackend,
     LocalPemBackend,
     SoftwareHsmBackend,
     resolve_signing_backend,
 )
-from paramgate.schema import GateStatus
-from paramgate.spans.pointers import SpanPointer, SpanPointerExtraction
-from paramgate.verification.pipeline import ParamGatePipeline
+from prismmanifest.schema import GateStatus
+from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
+from prismmanifest.verification.pipeline import PrismManifestPipeline
 
 
 def test_software_hsm_sign_verify_rotate(tmp_path):
@@ -34,8 +34,8 @@ def test_software_hsm_sign_verify_rotate(tmp_path):
     reg.rotate(b)
     assert reg.active_key_id == "kms-key-2026-b"
 
-    from paramgate.canonicalize import blake3_digit_fingerprint, format_fixed, to_micro_units
-    from paramgate.schema import FieldClaim, ParameterManifest, ProvenanceSpan, QuorumProof, VerifyFlags
+    from prismmanifest.canonicalize import blake3_digit_fingerprint, format_fixed, to_micro_units
+    from prismmanifest.schema import FieldClaim, ParameterManifest, ProvenanceSpan, QuorumProof, VerifyFlags
 
     m = ParameterManifest(
         dag_id="capital_gains_v3",
@@ -66,7 +66,7 @@ def test_kms_envelope_local_roundtrip(tmp_path):
     backend = KmsEnvelopeBackend.generate(tmp_path / "kms", "env-key-1", mode="local")
     loaded = resolve_signing_backend(f"kms://{tmp_path / 'kms'}", key_id="env-key-1")
     assert loaded.key_id == backend.key_id
-    from paramgate.schema import ParameterManifest, QuorumProof
+    from prismmanifest.schema import ParameterManifest, QuorumProof
 
     m = ParameterManifest(
         dag_id="d",
@@ -80,7 +80,7 @@ def test_kms_envelope_local_roundtrip(tmp_path):
 
 
 def test_azure_mode_requires_sdk_or_key(tmp_path):
-    from paramgate.attestation import AttestationError
+    from prismmanifest.attestation import AttestationError
 
     with pytest.raises(AttestationError, match="kms_key_id required|Azure SDK"):
         KmsEnvelopeBackend.generate(
@@ -141,7 +141,7 @@ def test_pdf_corpus_roundtrip(tmp_path):
 
 def test_pipeline_with_hsm_backend(tmp_path):
     backend = SoftwareHsmBackend.generate(tmp_path, "pipe-hsm")
-    pipe = ParamGatePipeline(backend)
+    pipe = PrismManifestPipeline(backend)
     pages = ["Form 1040 Tax Year 2024\nLine 11 Adjusted gross income: $450,000.00\nLine 1 Gross income: $470,000.00\n"]
     ev = DualOcrIngestor().ingest_text_package(
         doc_id="d", pages=pages, form_type="IRS_FORM_1040", tax_year=2024

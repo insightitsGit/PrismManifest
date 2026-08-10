@@ -1,7 +1,7 @@
-# ParamGate Performance Campaign
+# PrismManifest Performance Campaign
 
-- campaign: `PARAMGATE-PERF-NEXT-2026-08-09`
-- baseline ref: `PARAMGATE-GPU-BASELINE-2026-08-09`
+- campaign: `PRISMMANIFEST-PERF-NEXT-2026-08-09`
+- baseline ref: `PRISMMANIFEST-GPU-BASELINE-2026-08-09`
 
 ## 1. CUDA stages (warm resident)
 
@@ -43,11 +43,11 @@ cpp_spawn_plus_enforce includes process create + FlatBuffer load + OpenSSL verif
 - Moved @cuda.jit kernel to module-level (no per-request redefinition).
 - Added ResidentCudaVerifier for warm/persistent GPU buffers.
 - Profiled C++ spawn vs Python in-process enforce.
-- In-process C++ DLL (paramgate_c) via ctypes.
+- In-process C++ DLL (prismmanifest_c) via ctypes.
 - Stream-fused CUDA path + Graphs/TMA status (honest SKIP when unavailable).
 
 ## Still next
 
-5. GPU-resident LLM → ParamGate CUDA → Group 3 E2E
+5. GPU-resident LLM → PrismManifest CUDA → Group 3 E2E
 6. Real-document + real-LLM critical FA
 7. Package pilot

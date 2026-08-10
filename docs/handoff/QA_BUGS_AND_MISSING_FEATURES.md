@@ -1,4 +1,4 @@
-# ParamGate QA Handoff — Bugs & Missing Features
+# PrismManifest QA Handoff — Bugs & Missing Features
 
 | Field | Value |
 |-------|-------|
@@ -10,7 +10,7 @@
 
 ## Closed in-tree (do not re-open)
 
-- C++ FlatBuffer gate + **in-process** `paramgate_c.dll` (~0.08 ms vs ~11 ms CLI spawn)
+- C++ FlatBuffer gate + **in-process** `prismmanifest_c.dll` (~0.08 ms vs ~11 ms CLI spawn)
 - Real CUDA host↔device decision parity + resident/warm/batch + stream-fused path
 - **500-pack** Python×C++×CUDA manifest/decision/signing-hash parity (`bench-manifest-parity`)
 - Tax-year-at-span binding; semantic B3 FA=0
@@ -35,11 +35,11 @@
 ```powershell
 . .\scripts\setup_cuda_env.ps1
 $env:Path = "C:\Program Files\OpenSSL-Win64\bin;$env:Path"
-$env:PARAMGATE_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\paramgate_gate_enforce.exe"
-$env:PARAMGATE_C_DLL = "$PWD\cpp\gate\build\Release\paramgate_c.dll"
+$env:PRISMMANIFEST_GATE_ENFORCE = "$PWD\cpp\gate\build\Release\prismmanifest_gate_enforce.exe"
+$env:PRISMMANIFEST_C_DLL = "$PWD\cpp\gate\build\Release\prismmanifest_c.dll"
 python -m pytest -q
-paramgate-gate bench-manifest-parity --packages 500 --require-cuda
-paramgate-gate bench-cuda-graphs
-paramgate-gate bench-llm-scale --packs 64 --stub
-paramgate-gate bench-customer-pdf --corpus .corpus/customer --seed-synthetic
+prismmanifest-gate bench-manifest-parity --packages 500 --require-cuda
+prismmanifest-gate bench-cuda-graphs
+prismmanifest-gate bench-llm-scale --packs 64 --stub
+prismmanifest-gate bench-customer-pdf --corpus .corpus/customer --seed-synthetic
 ```

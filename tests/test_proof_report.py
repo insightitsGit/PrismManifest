@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 
-from paramgate.bench.proof_report import write_proof_report
-from paramgate.cli import main
+from prismmanifest.bench.proof_report import write_proof_report
+from prismmanifest.cli import main
 
 
 def test_write_proof_report_creates_files(tmp_path):
@@ -22,7 +22,7 @@ def test_write_proof_report_creates_files(tmp_path):
     assert md.is_file()
     assert js.is_file()
     text = md.read_text(encoding="utf-8")
-    assert "ParamGate Production Proof Report" in text
+    assert "PrismManifest Production Proof Report" in text
     assert "cuda_available" in text.lower() or "CUDA" in text
     data = json.loads(js.read_text(encoding="utf-8"))
     assert data["text_bench"] is not None
