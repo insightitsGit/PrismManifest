@@ -4,8 +4,10 @@
 
 *(Formerly ParamGate — same design; package `prismmanifest`, CLI `prismmanifest-gate`.)*
 
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/prismmanifest.svg)](https://pypi.org/project/prismmanifest/)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue.svg)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![CI](https://github.com/insightitsGit/PrismManifest/actions/workflows/ci.yml/badge.svg)](https://github.com/insightitsGit/PrismManifest/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-pilot%20OSS-green.svg)](#honest-scope--readiness)
 
 PrismManifest sits between probabilistic extractors (LLMs, OCR, table parsers) and
@@ -17,13 +19,24 @@ is allowed through.
 
 | | |
 |---|---|
-| **PyPI name** | `prismmanifest` |
+| **PyPI name** | [`prismmanifest`](https://pypi.org/project/prismmanifest/) |
 | **Version** | `0.3.4` |
 | **Python** | ≥ 3.10 |
 | **License** | Apache-2.0 |
+| **Repository** | [insightitsGit/PrismManifest](https://github.com/insightitsGit/PrismManifest) |
+| **Discussions** | [Q&A and design](https://github.com/insightitsGit/PrismManifest/discussions) |
 | **Docs (Markdown)** | [`docs/`](docs/README.md) |
 | **Docs (PDF)** | [`docs/pdf/`](docs/pdf/README.md) |
 | **Usage guide** | [`docs/USAGE_FOR_ENGINEERS_AND_ARCHITECTS.md`](docs/USAGE_FOR_ENGINEERS_AND_ARCHITECTS.md) |
+| **Security** | [`SECURITY.md`](SECURITY.md) |
+
+---
+
+## Why this exists
+
+Probabilistic systems (LLMs, OCR) are excellent at **proposing** where a number is.
+They must not be trusted to **authorize** the dollar amount that enters a tax engine,
+ledger, or underwriting model. PrismManifest is that authorization boundary.
 
 ---
 
@@ -340,6 +353,17 @@ Also:
 - **Prompt injection:** PrismManifest is an execution trust gate — see the injection semantics doc before claiming “injection defense.”
 
 Publishing notes: [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
+
+---
+
+## Community
+
+| Channel | Use for |
+|---------|---------|
+| [Discussions](https://github.com/insightitsGit/PrismManifest/discussions) | Design questions, pilot feedback, architecture |
+| [Issues](https://github.com/insightitsGit/PrismManifest/issues) | Bugs and concrete feature requests |
+| [SECURITY.md](SECURITY.md) | Private vulnerability reports |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Dev setup and PR expectations |
 
 ---
 
