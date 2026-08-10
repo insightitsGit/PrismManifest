@@ -1,4 +1,8 @@
-"""Pattern C: Formal Verification Memory / Plausibility Sub-DAG."""
+"""Pattern C: Formal Verification Memory / Plausibility Sub-DAG.
+
+Runs in Python on integer micro-units (exact fixed-point; no floating-point drift).
+This is not a C++ arithmetic path — C++ owns Group 3 enforce/canonicalize later.
+"""
 
 from __future__ import annotations
 

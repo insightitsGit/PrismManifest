@@ -51,7 +51,7 @@ Probabilistic Extraction ──> Evidence Binding ──> Independent Verificati
 
 ## 3. CUDA Parity Policy
 
-> **CUDA Parity Invariant:** The experimental CUDA GPU acceleration path (Phase 3) must produce bit-identical Parameter Manifests and **100% identical gate decisions** (`PASS`, `PASS_WITH_HUMAN`, `REFUSE`) as the primary host-side C++ verification engine across the entire FinancePackBench benchmark suite.
+> **CUDA Parity Invariant:** The experimental CUDA GPU acceleration path (Phase 3) must produce bit-identical Parameter Manifests and **100% identical gate decisions** (`PASS`, `PASS_WITH_HUMAN`, `REFUSE`) as the **primary host-side Python verification engine** across the entire FinancePackBench benchmark suite. C++ FlatBuffer enforce must separately agree on Group 3 accept/reject for the same signed manifests.
 
 ---
 

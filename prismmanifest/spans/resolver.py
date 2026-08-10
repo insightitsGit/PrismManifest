@@ -1,4 +1,8 @@
-"""Verbatim span_id → Decimal resolver with line-anchor enforcement."""
+"""Verbatim span_id → Decimal resolver with line-anchor enforcement.
+
+Pure Python evidence binding — not a C++ kernel. C++ lives at Group 3 FlatBuffer
+enforce (`cpp/gate/`), after the signed ParameterManifest is issued.
+"""
 
 from __future__ import annotations
 

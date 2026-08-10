@@ -82,13 +82,13 @@ Sub-layer 4c implements aligned status gate mappings across all verification pat
 
 - **Dual-OCR Ingest Engine:** Implement native PDF text-layer stream + layout-aware neural OCR. Enforce hard OCR confidence floor (≥ 0.98).
 - **Form Layout Anchor Parser:** Map numeric spans to form bounding boxes and spatial neighbor vectors.
-- **Host-Side Quorum Engine (Pattern A) & Plausibility Sub-DAG (Pattern C):** Implement deterministic C++ status mapping per §2 (`PASS` / `PASS_WITH_HUMAN` / `REFUSE`).
+- **Host-Side Quorum Engine (Pattern A) & Plausibility Sub-DAG (Pattern C):** Implement deterministic status mapping per §2 (`PASS` / `PASS_WITH_HUMAN` / `REFUSE`) in **Python** using integer micro-units (`prismmanifest/quorum.py`, `verification/plausibility.py`). Exact fixed-point math (no FP drift); **not** a C++ arithmetic path today. C++ owns the later Group 3 enforce/canonicalize boundary.
 - **DoD:** 0 false-accepts on planted error suite critical money fields; ≤ 0.01% false-accept rate on full FinancePackBench critical money fields.
 
 ### Phase 2: Span-Grounded Pointer Schema & Line Anchor Resolver (Weeks 7–8)
 
 - **Pointer Schema Transformation (Pattern B):** Update tool schemas to expect `span_id` pointer objects with line-item anchor constraints.
-- **Verbatim Span Resolver:** Resolve `span_id → Decimal` directly from evidence index, enforcing 100% verbatim digit equality.
+- **Verbatim Span Resolver:** Resolve `span_id → Decimal` directly from the evidence index in **Python** (`prismmanifest/spans/resolver.py`), enforcing 100% verbatim digit equality / byte binding. C++ is **not** on this path — it verifies the signed manifest at Group 3 enforce.
 - **DoD:** 100% of extracted parameters carry explicit document page, character offsets, and form line-item anchors.
 
 ### Phase 3: CUDA Acceleration & Parity Testing [Experimental Target] (Weeks 9–10)
@@ -100,8 +100,8 @@ Sub-layer 4c implements aligned status gate mappings across all verification pat
 
 #### Phase 3 CUDA Parity Verification (Weeks 9–10)
 
-- **Parity Test Suite:** Run the entire FinancePackBench 500-package corpus through both the host-side C++ gate and the experimental CUDA GPU gate.
-- **Acceptance Criteria:** CUDA path must produce **100% identical** `PASS`, `PASS_WITH_HUMAN`, and `REFUSE` gate decisions as the host C++ path (and bit-identical Parameter Manifests per System Design CUDA Parity Invariant).
+- **Parity Test Suite:** Run the entire FinancePackBench 500-package corpus through both the **host-side Python gate** and the experimental CUDA GPU gate (and separately check C++ FlatBuffer enforce agree/reject on signed manifests).
+- **Acceptance Criteria:** CUDA path must produce **100% identical** `PASS`, `PASS_WITH_HUMAN`, and `REFUSE` gate decisions as the host **Python** path (and bit-identical Parameter Manifests per System Design CUDA Parity Invariant).
 
 #### Phase 3 — realized in-tree (2026-08-09)
 

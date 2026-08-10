@@ -25,6 +25,14 @@ underwriting engines, or ledgers.
 
 > Deterministic Engine + Unverified Probabilistic Input = Deterministic Wrong Answer
 
+### Honest language (where guarantees sit)
+
+| Claim | Reality today |
+|-------|----------------|
+| Verbatim span / byte binding | **Python** `spans/resolver.py` — not a C++ kernel |
+| Plausibility Sub-DAG | **Python** `verification/plausibility.py` with integer micro-units (exact; no FP drift) — not “C++ arithmetic” |
+| C++ / `prismmanifest_c` | **Group 3 enforce boundary** — canonicalize + Ed25519 verify of the signed FlatBuffer before DAG execution |
+
 ---
 
 ## 2. AI / ML architect placement
