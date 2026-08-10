@@ -76,3 +76,122 @@ def test_bug5_engines_agree_clean_disagree_noise():
     assert a_agi.canonical_micro == b_agi.canonical_micro
     assert a_agi.char_start != b_agi.char_start
     assert a_agi.ocr_confidence != b_agi.ocr_confidence
+
+
+def test_unlabeled_engine_b_still_consenses_unique_micro():
+    """Regression: raw Tesseract-style B spans (no line_item) must not demote clean docs."""
+    from prismmanifest.ingest.evidence import EvidenceIndex
+    from prismmanifest.ingest.dual_ocr import IngestEngineResult
+
+    ingestor = DualOcrIngestor()
+    engine_a = ingestor._engine_text_layer(
+        "d", [SAMPLE], "IRS_FORM_1040", 2024, engine="pdf_text"
+    )
+    # Simulate pre-fix Engine B: amounts only, empty line_item/label (Tesseract path).
+    unlabeled = []
+    for i, a in enumerate(engine_a.spans):
+        unlabeled.append(
+            EvidenceIndex.make_span(
+                span_id=20_000 + i,
+                doc_id="d",
+                page=a.page,
+                char_start=0,
+                char_end=len(a.raw_text),
+                raw_text=a.raw_text,
+                ocr_confidence=0.99,
+                engine="tesseract_ocr",
+                form_type=a.form_type,
+                tax_year=a.tax_year,
+                line_item="",
+                label_left="",
+            )
+        )
+    engine_b = IngestEngineResult(engine="tesseract_ocr", spans=unlabeled, full_text=SAMPLE)
+    merged = ingestor._merge_consensus("d", engine_a, engine_b, [SAMPLE])
+    agi = [s for s in merged.spans if s.line_item == "Line_11_AGI"]
+    assert agi
+    assert agi[0].dual_ocr_consensus is True
+    assert agi[0].ocr_confidence >= 0.98
+
+
+def test_tesseract_fold_keeps_layout_line_items(monkeypatch):
+    """Tesseract must fold confidence into layout keys, not replace them."""
+    from prismmanifest.attestation import KeyRing
+    from prismmanifest.ingest.evidence import EvidenceIndex
+    from prismmanifest.schema import GateStatus
+    from prismmanifest.spans.pointers import SpanPointer, SpanPointerExtraction
+    from prismmanifest.verification.pipeline import PrismManifestPipeline
+
+    ingestor = DualOcrIngestor()
+
+    def fake_tesseract(doc_id, pages, form_type, tax_year):
+        # Unlabeled high-confidence tokens — pre-fix path that demoted clean docs.
+        return [
+            EvidenceIndex.make_span(
+                span_id=99,
+                doc_id=doc_id,
+                page=1,
+                char_start=0,
+                char_end=11,
+                raw_text="$450,000.00",
+                ocr_confidence=0.99,
+                engine="tesseract_ocr",
+                form_type=form_type,
+                tax_year=tax_year,
+                line_item="",
+                label_left="",
+            ),
+            EvidenceIndex.make_span(
+                span_id=100,
+                doc_id=doc_id,
+                page=1,
+                char_start=0,
+                char_end=11,
+                raw_text="$470,000.00",
+                ocr_confidence=0.99,
+                engine="tesseract_ocr",
+                form_type=form_type,
+                tax_year=tax_year,
+                line_item="",
+                label_left="",
+            ),
+            EvidenceIndex.make_span(
+                span_id=101,
+                doc_id=doc_id,
+                page=1,
+                char_start=0,
+                char_end=10,
+                raw_text="$45,000.00",
+                ocr_confidence=0.99,
+                engine="tesseract_ocr",
+                form_type=form_type,
+                tax_year=tax_year,
+                line_item="",
+                label_left="",
+            ),
+        ]
+
+    monkeypatch.setattr(ingestor, "_try_tesseract", fake_tesseract)
+    index = ingestor.ingest_text_package(
+        doc_id="d", pages=[SAMPLE], form_type="IRS_FORM_1040", tax_year=2024
+    )
+    agi = [s for s in index.spans if s.line_item == "Line_11_AGI"]
+    assert agi
+    assert agi[0].dual_ocr_consensus is True
+    assert agi[0].line_item == "Line_11_AGI"
+    assert agi[0].ocr_confidence >= 0.98
+
+    keyring = KeyRing.generate()
+    result = PrismManifestPipeline(keyring).run_on_evidence(
+        evidence=index,
+        extraction=SpanPointerExtraction(
+            fields={
+                "agi_usd": SpanPointer(
+                    span_id=agi[0].span_id,
+                    expected_anchor="IRS_FORM_1040|2024|Line_11_AGI",
+                    expected_tax_year=2024,
+                )
+            }
+        ),
+    )
+    assert result.gate is GateStatus.PASS

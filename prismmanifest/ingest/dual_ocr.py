@@ -2,8 +2,11 @@
 Dual-OCR ingest consensus engine.
 
 Engine A: native PDF / package text-layer stream
-Engine B: layout-aware secondary recognizer (Tesseract when available, else
-          deterministic layout re-tokenizer with independent confidence scoring)
+Engine B: layout-aware secondary recognizer (deterministic layout re-tokenizer
+          with independent confidence scoring). When Tesseract+PIL are available,
+          Engine B confidence is folded down to min(layout, tesseract) for matching
+          amounts — Tesseract never replaces layout line_item keys (that previously
+          demoted clean documents to PASS_WITH_HUMAN).
 """
 
 from __future__ import annotations
@@ -230,16 +233,17 @@ class DualOcrIngestor:
         Second engine: independent layout re-tokenizer (not a clone of Engine A).
 
         When noise>0, digits may be distorted and confidence drops below floor.
-        Tries Tesseract on rendered lines if pytesseract+PIL available; otherwise
-        uses a distinct line-box tokenizer with its own offsets/confidence model.
-        Tesseract is an optional upgrade path.
+        Tesseract (if installed) is an optional confidence fold-in only — raw OCR
+        tokens lack line_item keys and must not replace the layout engine.
         """
-        tesseract_spans = self._try_tesseract(doc_id, pages, form_type, tax_year)
-        if tesseract_spans is not None and noise <= 0:
-            return IngestEngineResult(engine="tesseract_ocr", spans=tesseract_spans, full_text="\n".join(pages))
-
+        # Layout retokenizer is the structural Engine B (stable line_item keys).
+        # Tesseract is an optional confidence upgrade — never a full replacement —
+        # because raw OCR tokens lack line_item/label and break consensus matching.
         base = self._layout_retokenize(doc_id, pages, form_type, tax_year, engine=engine)
         if noise <= 0:
+            tesseract_spans = self._try_tesseract(doc_id, pages, form_type, tax_year)
+            if tesseract_spans is not None:
+                return self._fold_tesseract_confidence(base, tesseract_spans)
             return base
 
         # Planted OCR noise: distort every numeric span & lower confidence
@@ -272,6 +276,46 @@ class DualOcrIngestor:
                 )
             )
         return IngestEngineResult(engine=engine, spans=noisy, full_text=base.full_text)
+
+    def _fold_tesseract_confidence(
+        self,
+        layout: IngestEngineResult,
+        tesseract_spans: list[EvidenceSpan],
+    ) -> IngestEngineResult:
+        """Keep layout keys; take min(layout, tesseract) confidence when micros agree."""
+        by_page_micro: dict[tuple[int, int], list[EvidenceSpan]] = {}
+        for ts in tesseract_spans:
+            by_page_micro.setdefault((ts.page, ts.canonical_micro), []).append(ts)
+
+        folded: list[EvidenceSpan] = []
+        for i, s in enumerate(layout.spans):
+            conf = s.ocr_confidence
+            engine = s.engine
+            matches = by_page_micro.get((s.page, s.canonical_micro), [])
+            if len(matches) == 1:
+                conf = min(conf, matches[0].ocr_confidence)
+                engine = "layout_ocr+tesseract"
+            folded.append(
+                EvidenceIndex.make_span(
+                    span_id=s.span_id if s.span_id else 10_000 + i + 1,
+                    doc_id=s.doc_id,
+                    page=s.page,
+                    char_start=s.char_start,
+                    char_end=s.char_end,
+                    raw_text=s.raw_text,
+                    ocr_confidence=conf,
+                    engine=engine,
+                    form_type=s.form_type,
+                    tax_year=s.tax_year,
+                    line_item=s.line_item,
+                    label_left=s.label_left,
+                    label_above=s.label_above,
+                    line_number_prefix=s.line_number_prefix,
+                    bbox=s.bbox,
+                    source_bytes=s.source_bytes,
+                )
+            )
+        return IngestEngineResult(engine="layout_ocr+tesseract", spans=folded, full_text=layout.full_text)
 
     def _layout_retokenize(
         self,
@@ -433,6 +477,47 @@ class DualOcrIngestor:
                 span_id += 1
         return spans
 
+    @staticmethod
+    def _span_identity(span: EvidenceSpan) -> str:
+        return (span.line_item or (span.label_left or "").strip().lower() or "").strip()
+
+    def _match_engine_b(
+        self,
+        a: EvidenceSpan,
+        b_spans: list[EvidenceSpan],
+        used: set[int],
+    ) -> EvidenceSpan | None:
+        """
+        Match Engine A → Engine B with progressive fallbacks.
+
+        1. (page, identity, micro)
+        2. (page, identity) — digit disagreement handled by caller
+        3. unique unused (page, micro) — covers unlabeled Engine B (e.g. raw Tesseract)
+        """
+        a_id = self._span_identity(a)
+
+        if a_id:
+            for b in b_spans:
+                if id(b) in used:
+                    continue
+                if b.page == a.page and self._span_identity(b) == a_id and b.canonical_micro == a.canonical_micro:
+                    return b
+            for b in b_spans:
+                if id(b) in used:
+                    continue
+                if b.page == a.page and self._span_identity(b) == a_id:
+                    return b
+
+        # Unique (page, micro) among unused B spans — conservative when amounts collide.
+        candidates = [
+            b
+            for b in b_spans
+            if id(b) not in used and b.page == a.page and b.canonical_micro == a.canonical_micro
+        ]
+        if len(candidates) == 1:
+            return candidates[0]
+        return None
+
     def _merge_consensus(
         self,
         doc_id: str,
@@ -441,22 +526,12 @@ class DualOcrIngestor:
         pages: list[str],
     ) -> EvidenceIndex:
         index = EvidenceIndex(doc_id=doc_id, raw_corpus="\n".join(pages))
-        # Consensus key: (page, line_item or char proximity, canonical_micro)
-        b_by_key: dict[tuple, EvidenceSpan] = {}
-        for s in engine_b.spans:
-            key = (s.page, s.line_item or s.label_left.lower(), s.canonical_micro)
-            b_by_key[key] = s
-
+        used_b: set[int] = set()
         next_id = 1
         for a in engine_a.spans:
-            key = (a.page, a.line_item or a.label_left.lower(), a.canonical_micro)
-            b = b_by_key.get(key)
-            # Also try micro-only match on same page+line
-            if b is None:
-                for bk, bv in b_by_key.items():
-                    if bk[0] == a.page and bk[1] == (a.line_item or a.label_left.lower()):
-                        b = bv
-                        break
+            b = self._match_engine_b(a, engine_b.spans, used_b)
+            if b is not None:
+                used_b.add(id(b))
 
             consensus = b is not None and b.canonical_micro == a.canonical_micro
             conf = min(a.ocr_confidence, b.ocr_confidence if b else 0.0)

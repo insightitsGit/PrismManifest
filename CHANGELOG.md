@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Bug fixes
+- **Dual-OCR consensus with Tesseract**: Engine B no longer replaces the layout retokenizer with unlabeled Tesseract tokens (which forced `consensus=False` / OCR 0.5 and demoted clean docs to `PASS_WITH_HUMAN`). Tesseract now folds confidence into layout keys; merge also falls back to unique `(page, micro)` matches.
+
 ## 0.3.2 — 2026-08-09
 
 ### Enterprise production hardening
