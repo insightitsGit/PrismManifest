@@ -185,6 +185,11 @@ class EscalationQueue:
             found = None
             for r in rows:
                 if r.escalation_id == escalation_id:
+                    if r.status != "pending":
+                        raise ValueError(
+                            f"escalation {escalation_id} is already {r.status}; "
+                            "decisions are terminal"
+                        )
                     r.status = "approved" if approve else "rejected"
                     r.reviewer_note = note
                     r.decided_at_unix = int(time.time())
@@ -251,7 +256,15 @@ class EscalationQueue:
         pwh = metrics.get("gate.pass_with_human")
         enqueued = metrics.get("escalation.enqueued") or metrics.get("escalation_enqueued")
         high = len(pending) > watermark
-        zero_suspicious = pwh > 0 and enqueued == 0
+        # Only meaningful in the same process that ran the gate (CLI cold-start
+        # has all counters at 0 and must not false-alert).
+        gate_activity = (
+            pwh
+            + metrics.get("gate.pass")
+            + metrics.get("gate.refuse")
+            + metrics.get("pipeline.runs")
+        )
+        zero_suspicious = gate_activity > 0 and pwh > 0 and enqueued == 0
 
         alerts: list[str] = []
         if breached:

@@ -48,7 +48,7 @@ def _enqueue_pwh(tmp_path, keyring):
 def test_review_app_approve_mints_token_and_enforces(tmp_path, keyring):
     keyring.save(tmp_path / "keys")
     queue, result = _enqueue_pwh(tmp_path, keyring)
-    app = ReviewApp(queue.root, tmp_path / "keys")
+    app = ReviewApp(queue.root, tmp_path / "keys", allow_unauthenticated=True)
     pending = app.get_pending()
     assert len(pending) == 1
     esc_id = pending[0].escalation_id
@@ -67,7 +67,7 @@ def test_review_app_approve_mints_token_and_enforces(tmp_path, keyring):
 def test_review_app_reject(tmp_path, keyring):
     keyring.save(tmp_path / "keys")
     queue, _result = _enqueue_pwh(tmp_path, keyring)
-    app = ReviewApp(queue.root, tmp_path / "keys")
+    app = ReviewApp(queue.root, tmp_path / "keys", allow_unauthenticated=True)
     esc_id = app.get_pending()[0].escalation_id
     out = app.reject(esc_id, note="bad extract")
     assert out["status"] == "rejected"

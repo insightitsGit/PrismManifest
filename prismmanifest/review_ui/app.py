@@ -4,12 +4,16 @@ Minimal product-path human review UI (stdlib http.server + HTML forms).
 Lists pending EscalationQueue items, shows gate/fields/reason, and supports
 Approve / Reject with a reviewer note. Approve mints a human approval token
 and can optionally call enforce_group3_boundary with allow_pass_with_human.
+
+Auth: mutating requests require ``PRISMMANIFEST_REVIEW_TOKEN`` (or constructor
+``auth_token``). Health stays open for probes.
 """
 
 from __future__ import annotations
 
 import html
 import json
+import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,6 +24,7 @@ from prismmanifest.attestation import KeyRing
 from prismmanifest.audit.escalation import EscalationQueue, EscalationRecord
 from prismmanifest.gate import GateDecision, enforce_group3_boundary, make_human_approval_token
 from prismmanifest.ops.telemetry import record_review_action
+from prismmanifest.policy import review_auth_token, review_max_skew_seconds
 from prismmanifest.schema import ParameterManifest
 
 
@@ -44,13 +49,46 @@ def _field_rows(manifest: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
+class ReviewAuthError(PermissionError):
+    """Missing or invalid review UI shared secret."""
+
+
 class ReviewApp:
     """Application logic for the human review UI (no Flask dependency)."""
 
-    def __init__(self, queue_root: str | Path, keys_path: str | Path) -> None:
+    def __init__(
+        self,
+        queue_root: str | Path,
+        keys_path: str | Path,
+        *,
+        auth_token: str | None = None,
+        allow_unauthenticated: bool = False,
+        max_skew_seconds: int | None = None,
+    ) -> None:
         self.queue = EscalationQueue(queue_root)
         self.keyring = KeyRing.load(keys_path)
         self.keys_path = Path(keys_path)
+        env_token = review_auth_token()
+        self._ephemeral_token = False
+        if auth_token is not None:
+            self.auth_token = auth_token
+        elif env_token:
+            self.auth_token = env_token
+        elif allow_unauthenticated:
+            self.auth_token = None
+        else:
+            # Pilot-safe default: generate ephemeral token; callers must print it.
+            self.auth_token = secrets.token_urlsafe(24)
+            self._ephemeral_token = True
+        self.max_skew_seconds = (
+            review_max_skew_seconds() if max_skew_seconds is None else int(max_skew_seconds)
+        )
+
+    def require_auth(self, provided: str | None) -> None:
+        if self.auth_token is None:
+            return
+        if not provided or not secrets.compare_digest(self.auth_token, provided):
+            raise ReviewAuthError("invalid or missing review auth token")
 
     def get_pending(self) -> list[EscalationRecord]:
         return self.queue.list_pending()
@@ -67,7 +105,9 @@ class ReviewApp:
         *,
         note: str = "",
         enforce: bool = True,
+        auth_token: str | None = None,
     ) -> dict[str, Any]:
+        self.require_auth(auth_token)
         rec = self.queue.decide(escalation_id, approve=True, note=note)
         record_review_action("approve")
         manifest = ParameterManifest.from_dict(rec.manifest)
@@ -80,12 +120,16 @@ class ReviewApp:
             "enforce": None,
         }
         if enforce:
+            # Freshness uses review SLA window (not unlimited None bypass).
+            # Replay disabled for this clearance path — signature was already
+            # consumed when the pending manifest was first verified upstream.
             result = enforce_group3_boundary(
                 manifest,
                 public_keys=self.keyring,
                 allow_pass_with_human=True,
                 human_approval_token=token,
-                max_skew_seconds=None,
+                max_skew_seconds=self.max_skew_seconds,
+                replay_guard=False,
             )
             out["enforce"] = {
                 "decision": result.decision.value,
@@ -100,7 +144,14 @@ class ReviewApp:
             )
         return out
 
-    def reject(self, escalation_id: str, *, note: str = "") -> dict[str, Any]:
+    def reject(
+        self,
+        escalation_id: str,
+        *,
+        note: str = "",
+        auth_token: str | None = None,
+    ) -> dict[str, Any]:
+        self.require_auth(auth_token)
         rec = self.queue.decide(escalation_id, approve=False, note=note)
         record_review_action("reject")
         return {
@@ -118,60 +169,72 @@ class ReviewApp:
             gate = (r.manifest or {}).get("gate", "?")
             rows.append(
                 "<tr>"
-                f"<td><a href='/item?id={_esc(r.escalation_id)}'>{_esc(r.escalation_id)}</a></td>"
+                f"<td><a href='/item?id={_esc(r.escalation_id)}'>{_esc(r.escalation_id[:12])}…</a></td>"
                 f"<td>{_esc(gate)}</td>"
-                f"<td>{_esc(r.reason)}</td>"
+                f"<td>{_esc((r.reason or '')[:80])}</td>"
                 f"<td>{r.created_at_unix}</td>"
                 "</tr>"
             )
-        body = (
-            "\n".join(rows)
-            if rows
-            else "<tr><td colspan='4'><em>No pending escalations</em></td></tr>"
-        )
-        alert_html = ""
+        alerts_html = ""
         if report.alerts:
-            items = "".join(f"<li>{_esc(a)}</li>" for a in report.alerts)
-            alert_html = (
-                f"<div class='alert'><strong>Queue alerts</strong><ul>{items}</ul></div>"
+            alerts_html = (
+                "<div class='alert'><strong>Queue alerts</strong><ul>"
+                + "".join(f"<li>{_esc(a)}</li>" for a in report.alerts)
+                + "</ul></div>"
             )
-        elif not pending:
-            alert_html = (
-                "<p><em>Queue is empty. This UI reads "
-                "<code>EscalationQueue</code> (not AuditStore). "
-                "PASS_WITH_HUMAN only appears here when the pipeline is constructed "
-                "with <code>escalation_queue=...</code> and <code>auto_escalate=True</code>.</em></p>"
+        empty_hint = ""
+        if not pending:
+            empty_hint = (
+                "<p><em>No pending escalations.</em> Attach "
+                "<code>escalation_queue=...</code> with <code>auto_escalate=True</code> "
+                "on the pipeline or PWH items never appear here.</p>"
+            )
+        auth_hint = ""
+        if self.auth_token:
+            auth_hint = (
+                "<p class='alert'>Mutating actions require the review auth token "
+                "(form field <code>auth_token</code> or header "
+                "<code>X-Review-Token</code>).</p>"
             )
         return _page(
             "Pending escalations",
             f"""
-            <p>Queue: <code>{_esc(self.queue.root)}</code> · Keys: <code>{_esc(self.keys_path)}</code>
-            · Pending: <strong>{report.pending_count}</strong>
-            · SLA: {report.sla_seconds}s
-            · Max pending: {report.max_pending}</p>
-            {alert_html}
+            {alerts_html}
+            {auth_hint}
+            <p>Pending: <strong>{report.pending_count}</strong>
+            · Max pending: {report.max_pending}
+            · SLA: {report.sla_seconds}s</p>
+            {empty_hint}
             <table>
               <thead><tr><th>ID</th><th>Gate</th><th>Reason</th><th>Created</th></tr></thead>
-              <tbody>{body}</tbody>
+              <tbody>
+                {"".join(rows) if rows else "<tr><td colspan='4'><em>No pending escalations</em></td></tr>"}
+              </tbody>
             </table>
-            <p><a href="/">Refresh</a></p>
             """,
         )
 
     def render_item(self, escalation_id: str) -> str:
         rec = self.get_record(escalation_id)
         if rec is None:
-            return _page("Not found", f"<p>Unknown escalation {_esc(escalation_id)}</p><p><a href='/'>Back</a></p>")
+            return _page("Not found", f"<p>Unknown escalation {_esc(escalation_id)}</p>")
         m = rec.manifest or {}
         gate = m.get("gate", "?")
         dag = m.get("dag_id", "")
         fields_html = _field_rows(m)
-        actions = ""
         if rec.status == "pending":
+            token_field = ""
+            if self.auth_token:
+                token_field = """
+                <label>Auth token<br/>
+                  <input type="password" name="auth_token" autocomplete="off" size="40" required />
+                </label>
+                """
             actions = f"""
             <h2>Decide</h2>
             <form method="POST" action="/decide">
               <input type="hidden" name="id" value="{_esc(escalation_id)}" />
+              {token_field}
               <label>Reviewer note<br/>
                 <textarea name="note" rows="3" cols="60"></textarea>
               </label>
@@ -278,6 +341,18 @@ def _page(title: str, body: str) -> str:
 """
 
 
+def _extract_auth(handler: BaseHTTPRequestHandler, form: dict[str, list[str]] | None = None) -> str | None:
+    header = handler.headers.get("X-Review-Token") or ""
+    if header.strip():
+        return header.strip()
+    auth = handler.headers.get("Authorization") or ""
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    if form:
+        return (form.get("auth_token") or [""])[0] or None
+    return None
+
+
 def _make_handler(app: ReviewApp) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args: Any) -> None:  # quieter in tests
@@ -318,14 +393,21 @@ def _make_handler(app: ReviewApp) -> type[BaseHTTPRequestHandler]:
             note = (form.get("note") or [""])[0]
             action = (form.get("action") or [""])[0]
             enforce = (form.get("enforce") or ["0"])[0] in ("1", "on", "true", "yes")
+            provided = _extract_auth(self, form)
             try:
                 if action == "approve":
-                    payload = app.approve(esc_id, note=note, enforce=enforce)
+                    payload = app.approve(esc_id, note=note, enforce=enforce, auth_token=provided)
                 elif action == "reject":
-                    payload = app.reject(esc_id, note=note)
+                    payload = app.reject(esc_id, note=note, auth_token=provided)
                 else:
                     self._send(400, _page("Bad request", "<p>Unknown action</p>"))
                     return
+            except ReviewAuthError:
+                self._send(401, _page("Unauthorized", "<p>Invalid or missing review auth token</p>"))
+                return
+            except ValueError as exc:
+                self._send(409, _page("Conflict", f"<p>{_esc(exc)}</p>"))
+                return
             except KeyError:
                 self._send(404, _page("Not found", f"<p>Unknown escalation {_esc(esc_id)}</p>"))
                 return
@@ -340,8 +422,15 @@ def make_server(
     *,
     host: str = "127.0.0.1",
     port: int = 8766,
+    auth_token: str | None = None,
+    allow_unauthenticated: bool = False,
 ) -> tuple[ThreadingHTTPServer, ReviewApp]:
-    app = ReviewApp(queue_root, keys_path)
+    app = ReviewApp(
+        queue_root,
+        keys_path,
+        auth_token=auth_token,
+        allow_unauthenticated=allow_unauthenticated,
+    )
     handler = _make_handler(app)
     server = ThreadingHTTPServer((host, port), handler)
     return server, app
@@ -352,11 +441,29 @@ def serve_review_ui(
     keys_path: str | Path,
     *,
     bind: str = "127.0.0.1:8766",
+    auth_token: str | None = None,
+    allow_unauthenticated: bool = False,
 ) -> None:
     host, _, port_s = bind.partition(":")
     port = int(port_s or "8766")
-    server, _app = make_server(queue_root, keys_path, host=host or "127.0.0.1", port=port)
+    if host not in ("127.0.0.1", "localhost", "::1") and not allow_unauthenticated and not (
+        auth_token or review_auth_token()
+    ):
+        raise SystemExit(
+            "refusing non-localhost review-ui without --auth-token / "
+            "PRISMMANIFEST_REVIEW_TOKEN (or --allow-unauthenticated)"
+        )
+    server, app = make_server(
+        queue_root,
+        keys_path,
+        host=host or "127.0.0.1",
+        port=port,
+        auth_token=auth_token,
+        allow_unauthenticated=allow_unauthenticated,
+    )
     print(f"PrismManifest review UI at http://{host}:{port}/  (Ctrl+C to stop)")
+    if app.auth_token and getattr(app, "_ephemeral_token", False):
+        print(f"Ephemeral review auth token (set PRISMMANIFEST_REVIEW_TOKEN to pin): {app.auth_token}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -371,11 +478,19 @@ def start_background_server(
     *,
     host: str = "127.0.0.1",
     port: int = 0,
+    auth_token: str | None = None,
+    allow_unauthenticated: bool = True,
 ) -> tuple[ThreadingHTTPServer, str, ReviewApp]:
-    """Start server on a free port (port=0) in a daemon thread. Returns (server, base_url, app)."""
-    server, app = make_server(queue_root, keys_path, host=host, port=port)
+    server, app = make_server(
+        queue_root,
+        keys_path,
+        host=host,
+        port=port,
+        auth_token=auth_token,
+        allow_unauthenticated=allow_unauthenticated,
+    )
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    bound_host, bound_port = server.server_address[:2]
-    base = f"http://{bound_host}:{bound_port}"
+    bound = server.server_address[1]
+    base = f"http://{host}:{bound}"
     return server, base, app

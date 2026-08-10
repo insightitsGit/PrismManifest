@@ -550,11 +550,16 @@ class DualOcrIngestor:
                 if b.page == a.page and self._span_identity(b) == a_id:
                     return b
 
-        # Unique (page, micro) among unused B spans — conservative when amounts collide.
+        # Unique (page, micro) among unused B spans — only when B lacks identity
+        # (unlabeled OCR). Labeled B spans must match identity to avoid agreeing
+        # two different line items that happen to share an amount.
         candidates = [
             b
             for b in b_spans
-            if id(b) not in used and b.page == a.page and b.canonical_micro == a.canonical_micro
+            if id(b) not in used
+            and b.page == a.page
+            and b.canonical_micro == a.canonical_micro
+            and not self._span_identity(b)
         ]
         if len(candidates) == 1:
             return candidates[0]

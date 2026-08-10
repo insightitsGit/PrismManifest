@@ -22,14 +22,15 @@
 
 ---
 
-## Closed in 0.3.1–0.3.2 (enterprise gaps)
+## Closed in 0.3.1–0.3.4 (enterprise gaps)
 
 - Strict anchors / soft span-slice policy + metrics (`docs/ENTERPRISE_OPS.md`)
 - Escalation queue SLA check + CLI (`escalation-sla`)
 - Metrics **wired** into `decide_gate_status`, `enforce_group3_boundary`, pipeline, escalation, review UI
-- Queue alerts: age SLA, high watermark, zero-pending-suspicious (PWH without enqueue)
-- Review UI confirmed on `EscalationQueue` (not AuditStore)
+- Queue alerts: age SLA, high watermark, zero-pending-suspicious (PWH without enqueue; in-process only)
+- Review UI confirmed on `EscalationQueue` (not AuditStore); auth token + skew window
 - Temporal superseding (1040-X over 1040), brokerage table ingest, `/metrics` server, KMS 90-day rotation (`docs/ENTERPRISE_HARDENING.md`)
+- Dual-OCR Tesseract consensus + confidence determinism; decide terminality; soft-slice digit equality; default replay guard; CI workflow
 
 ## Still open (needs external input or CUDA C++)
 

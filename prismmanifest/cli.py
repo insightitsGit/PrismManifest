@@ -174,6 +174,16 @@ def main(argv: list[str] | None = None) -> int:
         default="127.0.0.1:8766",
         help="host:port (default 127.0.0.1:8766)",
     )
+    review_ui.add_argument(
+        "--auth-token",
+        default=None,
+        help="Shared secret for approve/reject (or PRISMMANIFEST_REVIEW_TOKEN)",
+    )
+    review_ui.add_argument(
+        "--allow-unauthenticated",
+        action="store_true",
+        help="Allow mutating requests without a token (localhost pilot only)",
+    )
 
     bench_pdf = sub.add_parser(
         "bench-pdf",
@@ -552,7 +562,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "review-ui":
         from prismmanifest.review_ui import serve_review_ui
 
-        serve_review_ui(args.queue, args.keys, bind=args.bind)
+        serve_review_ui(
+            args.queue,
+            args.keys,
+            bind=args.bind,
+            auth_token=args.auth_token,
+            allow_unauthenticated=bool(args.allow_unauthenticated),
+        )
         return 0
 
     if args.cmd == "bench-pdf":

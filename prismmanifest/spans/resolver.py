@@ -66,14 +66,19 @@ class SpanGroundedResolver:
         corpus = self.index.raw_corpus
         if corpus and 0 <= span.char_start < span.char_end <= len(corpus):
             slice_text = corpus[span.char_start : span.char_end]
+            # Exact = full-string equality after light normalize. Never use bare
+            # ``in`` (allows $45,000 ⊂ $450,000.00 after comma strip).
+            norm = lambda t: t.replace(",", "").replace(" ", "").strip()
             exact_ok = (
-                span.raw_text.replace(",", "") in slice_text.replace(",", "")
-                or slice_text.strip() == span.raw_text.strip()
+                slice_text.strip() == span.raw_text.strip()
+                or norm(slice_text) == norm(span.raw_text)
             )
             if not exact_ok:
                 digits = "".join(ch for ch in span.raw_text if ch.isdigit())
                 slice_digits = "".join(ch for ch in slice_text if ch.isdigit())
-                if not digits or digits not in slice_digits:
+                # Soft path = formatting drift only (commas/$/spaces). Require the
+                # same digit string — never a substring (45000 ⊂ 450000).
+                if not digits or digits != slice_digits:
                     raise SpanResolveError(f"span {pointer.span_id} raw_text not found at corpus offsets")
                 # Soft path: digits present in slice but exact text did not match.
                 if self.strict_span_slice:

@@ -4,6 +4,7 @@ import pytest
 
 from prismmanifest.attestation import KeyRing, sign_manifest
 from prismmanifest.canonicalize import blake3_digit_fingerprint, format_fixed, to_micro_units
+from prismmanifest.gate import reset_default_replay_guard_for_tests
 from prismmanifest.schema import (
     FieldClaim,
     GateStatus,
@@ -12,6 +13,15 @@ from prismmanifest.schema import (
     QuorumProof,
     VerifyFlags,
 )
+
+
+@pytest.fixture(autouse=True)
+def _isolate_replay_and_metrics(monkeypatch: pytest.MonkeyPatch):
+    """Tests opt into replay explicitly; default process guard must not leak across cases."""
+    monkeypatch.setenv("PRISMMANIFEST_REPLAY_GUARD", "0")
+    reset_default_replay_guard_for_tests()
+    yield
+    reset_default_replay_guard_for_tests()
 
 
 @pytest.fixture

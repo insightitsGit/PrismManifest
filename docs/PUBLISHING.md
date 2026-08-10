@@ -32,7 +32,7 @@ TestPyPI first:
 
 ```bash
 twine upload --repository testpypi dist/*
-pip install -i https://test.pypi.org/simple/ prismmanifest==0.3.3
+pip install -i https://test.pypi.org/simple/ prismmanifest==0.3.4
 ```
 
 Production PyPI:

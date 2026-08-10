@@ -2,8 +2,17 @@
 
 ## Unreleased
 
-### Bug fixes
-- **Tesseract confidence fold**: stop ``min(layout, tesseract)`` on agreeing micros (PIL synthetic renders ~0.77 were demoting clean digital docs). Tesseract is **off by default** on text packages (`PRISMMANIFEST_TESSERACT_ON_TEXT=1` / `use_tesseract=True` opt-in); when enabled it corroborates values only and preserves layout confidence so gate outcomes match with/without pytesseract.
+## 0.3.4 — 2026-08-09
+
+### Bug fixes / production gaps
+- **Tesseract confidence fold**: stop ``min(layout, tesseract)`` on agreeing micros; Tesseract off by default on text packages; corroborate-only when enabled.
+- **Escalation decide terminality**: cannot flip approved/rejected items.
+- **Soft corpus-slice**: digit soft-match requires **equal** digit strings (blocks `45000` ⊂ `450000`).
+- **Replay guard default on** for Group 3 (`replay_guard=False` to disable; optional `PRISMMANIFEST_REPLAY_STORE` file guard).
+- **Review UI auth**: mutating routes require token; enforce uses review skew window (not unlimited `None`); non-localhost refuses start without token.
+- **SLA zero_pending_suspicious**: only when gate activity counters exist in-process (no cold-CLI false alert).
+- **Dual-OCR micro fallback**: unique `(page, micro)` only for **unlabeled** Engine B spans.
+- Docs: OCR vendor-collusion threat row honesty; GitHub Actions CI pytest.
 
 ## 0.3.3 — 2026-08-09
 

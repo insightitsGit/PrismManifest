@@ -9,20 +9,27 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
+import threading
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import MutableSet
+from pathlib import Path
+from typing import Literal, MutableSet
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from prismmanifest.attestation import AttestationError, KeyRing, verify_manifest
 from prismmanifest.binary_codec import decode_manifest, encode_manifest
 from prismmanifest.ops.telemetry import record_enforce_decision
+from prismmanifest.policy import replay_guard_enabled, replay_store_path
 from prismmanifest.schema import GateStatus, ParameterManifest
 
 # Default clock-skew window for attestation freshness (threat model §7).
 DEFAULT_MAX_SKEW_SECONDS = 300
+
+_PROCESS_REPLAY: ReplayGuard | None = None
+_PROCESS_REPLAY_LOCK = threading.Lock()
 
 
 @dataclass
@@ -43,6 +50,71 @@ class ReplayGuard:
         if receipt_id:
             self.seen_receipt_ids.add(receipt_id)
         return None
+
+
+class FileReplayGuard(ReplayGuard):
+    """Durable replay log (jsonl) with thread lock — pilot multi-worker shared disk."""
+
+    def __init__(self, path: str | Path) -> None:
+        super().__init__()
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
+        self._load()
+
+    def _load(self) -> None:
+        if not self.path.exists():
+            return
+        for line in self.path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            sig = row.get("signature_b64") or ""
+            rid = row.get("receipt_id")
+            if sig:
+                self.seen_signatures.add(sig)
+            if rid:
+                self.seen_receipt_ids.add(str(rid))
+
+    def check_and_record(self, *, signature_b64: str, receipt_id: str | None = None) -> str | None:
+        with self._lock:
+            err = super().check_and_record(signature_b64=signature_b64, receipt_id=receipt_id)
+            if err:
+                return err
+            with self.path.open("a", encoding="utf-8") as fh:
+                fh.write(
+                    json.dumps(
+                        {
+                            "signature_b64": signature_b64,
+                            "receipt_id": receipt_id,
+                            "at_unix": int(time.time()),
+                        }
+                    )
+                    + "\n"
+                )
+            return None
+
+
+def get_default_replay_guard() -> ReplayGuard | None:
+    """Process-wide default guard when policy enables replay protection."""
+    if not replay_guard_enabled():
+        return None
+    global _PROCESS_REPLAY
+    with _PROCESS_REPLAY_LOCK:
+        if _PROCESS_REPLAY is None:
+            store = replay_store_path()
+            _PROCESS_REPLAY = FileReplayGuard(store) if store else ReplayGuard()
+        return _PROCESS_REPLAY
+
+
+def reset_default_replay_guard_for_tests() -> None:
+    """Clear process-default guard (tests only)."""
+    global _PROCESS_REPLAY
+    with _PROCESS_REPLAY_LOCK:
+        _PROCESS_REPLAY = None
 
 
 class GateError(Exception):
@@ -100,7 +172,7 @@ def enforce_group3_boundary(
     human_approval_token: str | None = None,
     now_unix: int | None = None,
     max_skew_seconds: int | None = DEFAULT_MAX_SKEW_SECONDS,
-    replay_guard: ReplayGuard | None = None,
+    replay_guard: ReplayGuard | None | Literal[False] = None,
     receipt_id: str | None = None,
 ) -> GateResult:
     """
@@ -112,7 +184,9 @@ def enforce_group3_boundary(
       (allow_pass_with_human alone is NOT sufficient — closes unauthorized override)
     - Unsigned / bad signature -> reject
     - Stale signed_at_unix (outside skew window) -> reject when max_skew_seconds set
-    - Replayed signature / receipt_id -> reject when replay_guard provided
+    - Replayed signature / receipt_id -> reject when replay guard active
+      (default: on via process guard / ``PRISMMANIFEST_REPLAY_STORE``;
+      pass ``replay_guard=False`` to disable for a call)
     """
     if isinstance(manifest, (bytes, bytearray, memoryview)):
         try:
@@ -137,8 +211,15 @@ def enforce_group3_boundary(
                 f"max_skew_seconds={max_skew_seconds}"
             )
 
-    if replay_guard is not None:
-        replay_err = replay_guard.check_and_record(
+    active_replay: ReplayGuard | None
+    if replay_guard is False:
+        active_replay = None
+    elif replay_guard is None:
+        active_replay = get_default_replay_guard()
+    else:
+        active_replay = replay_guard
+    if active_replay is not None:
+        replay_err = active_replay.check_and_record(
             signature_b64=manifest.attestation.signature_base64,
             receipt_id=receipt_id,
         )
@@ -251,7 +332,7 @@ def require_executable(
     human_approval_token: str | None = None,
     now_unix: int | None = None,
     max_skew_seconds: int | None = DEFAULT_MAX_SKEW_SECONDS,
-    replay_guard: ReplayGuard | None = None,
+    replay_guard: ReplayGuard | None | Literal[False] = None,
     receipt_id: str | None = None,
 ) -> ParameterManifest:
     """Raise GateError unless the manifest is accepted for Group 3 execution."""
