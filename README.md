@@ -18,7 +18,7 @@ is allowed through.
 | | |
 |---|---|
 | **PyPI name** | `prismmanifest` |
-| **Version** | `0.3.0` |
+| **Version** | `0.3.2` |
 | **Python** | ≥ 3.10 |
 | **License** | Apache-2.0 |
 | **Docs (Markdown)** | [`docs/`](docs/README.md) |
