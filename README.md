@@ -32,6 +32,9 @@ is allowed through.
 
 ---
 
+
+**Keywords:** tool argument gate, ParameterManifest, digit drop prevention, zero-trust LLM tool args, deterministic DAG boundary, OCR money field authorization, PrismManifest
+
 ## Why this exists
 
 Probabilistic systems (LLMs, OCR) are excellent at **proposing** where a number is.
@@ -370,3 +373,13 @@ Publishing notes: [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).
+
+---
+
+## Links
+
+- Author: **Amin Parva** ([insightits.info@gmail.com](mailto:insightits.info@gmail.com))
+- Company: [https://www.insightits.com](https://www.insightits.com)
+- GitHub: https://github.com/insightitsGit/PrismManifest
+- PyPI: https://pypi.org/project/prismmanifest/
+- Product page: https://www.insightits.com/products/prismmanifest.html
